@@ -3,176 +3,67 @@
  "sets": {
   "clusters": {
    "tested": 3074,
-   "failing": 3,
+   "failing": 1,
    "touching": 0,
    "by_category": {
-    "marks": 3
+    "marks": 1
    },
    "top_pairs": [
     [
-     "marks:revia/holam",
-     2
-    ],
-    [
-     "marks:dehi/segol",
+     "marks:dehi/patah",
      1
     ]
    ],
    "y_extent": [
-    -374.62806701660156,
-    921.5737457275391
+    -266.8000030517578,
+    923.5737457275391
    ],
    "examples": [
-    "כֹּ֝֗",
-    "רֹ֝֗",
-    "שֶׁ֣֭"
+    "וַֽ֭"
    ]
   },
   "synthetic": {
    "tested": 6890,
-   "failing": 23,
-   "touching": 20,
-   "by_category": {
-    "own": 23
-   },
-   "top_pairs": [
-    [
-     "own:merkha/qof",
-     4
-    ],
-    [
-     "own:hatafpatah/finalkaf",
-     1
-    ],
-    [
-     "own:hatafqamats/finalkaf",
-     1
-    ],
-    [
-     "own:tsere/finalkaf",
-     1
-    ],
-    [
-     "own:segol/finalkaf",
-     1
-    ],
-    [
-     "own:patah/finalkaf",
-     1
-    ],
-    [
-     "own:qamats/finalkaf",
-     1
-    ],
-    [
-     "own:qubuts/finalkaf",
-     1
-    ],
-    [
-     "own:qamatsqatan/finalkaf",
-     1
-    ],
-    [
-     "own:hatafsegol/finalpe",
-     1
-    ],
-    [
-     "own:hatafpatah/finalpe",
-     1
-    ],
-    [
-     "own:hatafqamats/finalpe",
-     1
-    ],
-    [
-     "own:tsere/finalpe",
-     1
-    ],
-    [
-     "own:segol/finalpe",
-     1
-    ],
-    [
-     "own:patah/finalpe",
-     1
-    ],
-    [
-     "own:qamats/finalpe",
-     1
-    ],
-    [
-     "own:qubuts/finalpe",
-     1
-    ],
-    [
-     "own:qamatsqatan/finalpe",
-     1
-    ],
-    [
-     "own:sheva/finaltsadi",
-     1
-    ],
-    [
-     "own:hiriq/finaltsadi",
-     1
-    ]
-   ],
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
    "y_extent": [
     -434.62806701660156,
     929.1557769775391
    ],
-   "examples": [
-    "ךֲֽ֥",
-    "ךֳֽ֥",
-    "ךֵֽ֥",
-    "ךֶֽ֥",
-    "ךַֽ֥",
-    "ךָֽ֥",
-    "ךֻֽ֥",
-    "ךׇֽ֥",
-    "ףֱֽ֥",
-    "ףֲֽ֥",
-    "ףֳֽ֥",
-    "ףֵֽ֥",
-    "ףֶֽ֥",
-    "ףַֽ֥",
-    "ףָֽ֥",
-    "ףֻֽ֥",
-    "ףׇֽ֥",
-    "ץְֽ֥",
-    "ץִֽ֥",
-    "קֱֽ֥",
-    "קֲֽ֥",
-    "קֳֽ֥",
-    "קֻֽ֥"
-   ]
+   "examples": []
   },
   "words": {
    "tested": 12360,
-   "failing": 4,
+   "failing": 12,
    "touching": 0,
    "by_category": {
-    "marks": 4
+    "marks": 12
    },
    "top_pairs": [
     [
-     "marks:revia/holam",
-     3
-    ],
-    [
-     "marks:dehi/segol",
-     1
+     "marks:dehi/patah",
+     12
     ]
    ],
    "y_extent": [
-    -374.62806701660156,
-    921.5737457275391
+    -266.8000030517578,
+    923.5737457275391
    ],
    "examples": [
-    "כֹּ֝֗ל",
-    "מְנֽוֹד־רֹ֝֗אשׁ",
-    "רֹ֝֗אשׁ",
-    "שֶׁ֣֭עֹמְדִים"
+    "וַֽ֭יהֹוָה",
+    "וַֽ֭יַּעֲבֹר",
+    "וַֽ֭יַּהֲרֹג",
+    "וַֽ֭יִּזְכְּרוּ",
+    "וַֽ֭יַּפִּילֵם",
+    "וַֽ֭יִּבְגְּדוּ",
+    "וַֽ֭יַּאֲכִילֵהוּ",
+    "וַֽ֭יּוֹצִיאֵם",
+    "וַֽ֭יּוֹשִׁיעֵם",
+    "וַֽ֭יִּמְאֲסוּ",
+    "וַֽ֭יַּדְרִיכֵם",
+    "וַֽ֭יַּעֲמֵד"
    ]
   }
  }

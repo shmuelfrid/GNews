@@ -49,7 +49,7 @@ def default_anchors(name, g, info):
         "above": (cx, info["above_y"]),
         "holam": (x0 + 30, info["dots_y"]),
         "rafe": (cx, info["rafe_y"]),
-        "belowR": (x1 - 20, info["below_y"]),
+        "belowR": (max(x1 - 20, cx + info["kav"] * 0.34), info["below_y"]),
         "aboveL": (x0 + 20, info["above_y"]),
         "aboveR": (x1 - 20, info["above_y"]),
         "dagesh": (cx, info["kav"] / 2),

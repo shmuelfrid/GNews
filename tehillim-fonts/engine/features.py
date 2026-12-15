@@ -51,13 +51,13 @@ def _hit(mark: Geo, mx, my, obst_path, obst_b):
     return (ib[2] - ib[0]) * (ib[3] - ib[1]) > 1.0
 
 
-def _union_paths(items):
-    """items: [(path, dx, dy)] -> (path, bounds)"""
-    out = Path()
-    for p, dx, dy in items:
-        out.addPath(p.transform(1, 0, 0, 1, dx, dy))
-    out.simplify(fix_winding=True, keep_starting_points=False)
-    return out, (out.bounds if list(out.segments) else None)
+def _hit_any(movers, mx, my, obstacles):
+    """movers: [(Geo, dx, dy)] rigid group placed at (mx,my); obstacles: [(path, bounds, ox, oy)]"""
+    for g, gx, gy in movers:
+        for path, bnd, ox, oy in obstacles:
+            if _hit(g, mx + gx - ox, my + gy - oy, path, bnd):
+                return True
+    return False
 
 
 def _candidates(kind, limit_x=None):
@@ -84,13 +84,14 @@ def _candidates(kind, limit_x=None):
     return c
 
 
-def _solve(mark: Geo, pos, kind, obst_path, obst_b, xrange=None):
-    """Smallest nudge (dx,dy) that clears the obstacle. xrange=(lo,hi) limits the mark's bbox."""
+def _solve(movers, pos, kind, obstacles, xrange=None):
+    """Smallest nudge (dx,dy) that clears all obstacles. xrange=(lo,hi) limits the first mover's bbox."""
+    m0 = movers[0][0]
     for dx, dy in _candidates(kind):
         if xrange and dx:
-            if mark.b[0] + pos[0] + dx < xrange[0] or mark.b[2] + pos[0] + dx > xrange[1]:
+            if m0.b[0] + pos[0] + dx < xrange[0] or m0.b[2] + pos[0] + dx > xrange[1]:
                 continue
-        if not _hit(mark, pos[0] + dx, pos[1] + dy, obst_path, obst_b):
+        if not _hit_any(movers, pos[0] + dx, pos[1] + dy, obstacles):
             return dx, dy
     return 0, 0
 
@@ -144,20 +145,24 @@ class Model:
         return a.get(self.kind[mark], a["above"])
 
     # -- solvers
+    def _fit(self, movers, pos, kind, obstacles, xrange=None):
+        if not _hit_any(movers, pos[0], pos[1], obstacles):
+            return None
+        d = _solve(movers, pos, kind, obstacles, xrange)
+        return d if d != (0, 0) else None
+
     def solve_single(self):
         for b in self.fit_bases:
             bg = self.geo[b]
             if bg.empty:
                 continue
+            obst = [(bg.path, bg.b, 0, 0)]
             for m in self.marks:
                 k = self.kind[m]
                 if k in ("dagesh", "shindot", "sindot"):
                     continue
-                pos = self.anchor(b, m)
-                if not _hit(self.mgeo[m], pos[0], pos[1], bg.path, bg.b):
-                    continue
-                d = _solve(self.mgeo[m], pos, k, bg.path, bg.b)
-                if d != (0, 0):
+                d = self._fit([(self.mgeo[m], 0, 0)], self.anchor(b, m), k, obst)
+                if d:
                     self.adj[(b, m)] = d
 
     def pos1(self, b, m):
@@ -165,27 +170,35 @@ class Model:
         dx, dy = self.adj.get((b, m), (0, 0))
         return ax + dx, ay + dy
 
+    def off(self, m1, m2):
+        """x offset of m2 relative to m1 when m2 sits to the left of m1 (mkmk chain)"""
+        return self.mgeo[m1].b[0] - self.gap - self.mgeo[m2].b[2]
+
     def solve_below_pairs(self):
+        self.tripadj = {}
+        taam_below = [m for m in self.below if not (0x05B0 <= dict((n, c) for n, c, _ in C.MARKS)[m] <= 0x05C7)]
         for b in self.fit_bases:
             bg = self.geo[b]
             if bg.empty or bg.b[1] > self.info["below_y"] + 5:
                 continue  # nothing of the letter reaches the below zone
+            obst = [(bg.path, bg.b, 0, 0)]
             for m1 in self.below:
+                x1, y1 = self.pos1(b, m1)
                 for m2 in self.below:
-                    s = self.pair_shift(m2)
-                    x1, y1 = self.pos1(b, m1)
-                    x1 += s
-                    off2 = self.mgeo[m1].b[0] - self.gap - self.mgeo[m2].b[2]
-                    pair, pb = _union_paths([(self.mgeo[m1].ipath, 0, 0), (self.mgeo[m2].ipath, off2, 0)])
-                    g = Geo.__new__(Geo)
-                    g.path = g.ipath = pair
-                    g.b = g.ib = pb
-                    g.empty = False
-                    if not _hit(g, x1, y1, bg.path, bg.b):
-                        continue
-                    d = _solve(g, (x1, y1), "below", bg.path, bg.b)
-                    if d != (0, 0):
+                    o2 = self.off(m1, m2)
+                    d = self._fit([(self.mgeo[m1], 0, 0), (self.mgeo[m2], o2, 0)],
+                                  (x1 + self.pair_shift(m2), y1), "below", obst)
+                    if d:
                         self.pairadj[(b, m1, m2)] = d
+                if "meteg" in self.glyphs:
+                    m2 = "meteg"
+                    o2 = self.off(m1, m2)
+                    for m3 in taam_below:
+                        o3 = o2 + self.off(m2, m3)
+                        d = self._fit([(self.mgeo[m1], 0, 0), (self.mgeo[m2], o2, 0), (self.mgeo[m3], o3, 0)],
+                                      (x1 + self.pair_shift(m2, m3), y1), "below", obst)
+                        if d:
+                            self.tripadj[(b, m1, m2, m3)] = d
 
     def fixed_sets(self, b):
         hol = [m for m in ("holam", "holamhaser") if m in self.glyphs]
@@ -214,6 +227,7 @@ class Model:
         return -int(round(self.width("sindot") / 2 + self.width("holam") / 2 + self.gap * 0.6))
 
     def solve_top(self):
+        self.toppair = {}    # (base, fixed, a1, a2) -> (dx, dy) for a1 (a2 follows)
         movers = self.by_kind["above"] + self.by_kind["aboveL"] + self.by_kind["aboveR"]
         for b in self.fit_bases:
             bg = self.geo[b]
@@ -221,48 +235,31 @@ class Model:
                 continue
             for fixed in self.fixed_sets(b):
                 fp = self.fixed_pos(b, fixed)
-                items = [(bg.path, 0, 0)] + [(self.mgeo_tight[f].ipath, x, y) for f, (x, y) in fp.items()]
-                obst, ob = _union_paths(items)
+                obst = [(bg.path, bg.b, 0, 0)] + [(self.mgeo_tight[f].ipath, self.mgeo_tight[f].ib, x, y)
+                                                  for f, (x, y) in fp.items()]
                 for m in movers:
-                    pos = self.pos1(b, m)
-                    if not _hit(self.mgeo[m], pos[0], pos[1], obst, ob):
-                        continue
                     k = self.kind[m]
                     xr = (bg.b[0] - 50, bg.b[2] + 50) if k == "above" else None
-                    d = _solve(self.mgeo[m], pos, k, obst, ob, xr)
-                    if d != (0, 0):
+                    d = self._fit([(self.mgeo[m], 0, 0)], self.pos1(b, m), k, obst, xr)
+                    if d:
                         self.topadj[(b, fixed, m)] = d
 
     def solve_below_right(self):
-        """prepositive below accents (dehi, yetiv) must clear the vowel(s) under the same letter"""
-        self.radj = {}   # (base, ctx tuple, mark) -> (dx, dy)
+        """prepositive below accents (dehi, yetiv) must clear the vowel under the same letter.
+        Only the (base, single below mark) case is solved exactly; groups get a generic shift."""
+        self.radj = {}   # (base, (m1,), mark) -> (dx, dy)
         movers = self.by_kind["belowR"]
-        if not movers:
-            return
-        seconds = [None] + [m for m in ("meteg",) if m in self.glyphs]
         for b in self.fit_bases:
             bg = self.geo[b]
             if bg.empty:
                 continue
             for m1 in self.below:
-                for m2 in seconds:
-                    x1, y1 = self.pos1(b, m1)
-                    items = [(bg.path, 0, 0)]
-                    if m2:
-                        x1 += self.pair_shift(m2)
-                        pa = self.pairadj.get((b, m1, m2), (0, 0))
-                        x1, y1 = x1 + pa[0], y1 + pa[1]
-                        off2 = self.mgeo[m1].b[0] - self.gap - self.mgeo[m2].b[2]
-                        items.append((self.mgeo_tight[m2].ipath, x1 + off2, y1))
-                    items.append((self.mgeo_tight[m1].ipath, x1, y1))
-                    obst, ob = _union_paths(items)
-                    for r in movers:
-                        pos = self.pos1(b, r)
-                        if not _hit(self.mgeo[r], pos[0], pos[1], obst, ob):
-                            continue
-                        d = _solve(self.mgeo[r], pos, "belowR", obst, ob)
-                        if d != (0, 0):
-                            self.radj[(b, (m1,) + ((m2,) if m2 else ()), r)] = d
+                x1, y1 = self.pos1(b, m1)
+                obst = [(bg.path, bg.b, 0, 0), (self.mgeo_tight[m1].ipath, self.mgeo_tight[m1].ib, x1, y1)]
+                for r in movers:
+                    d = self._fit([(self.mgeo[r], 0, 0)], self.pos1(b, r), "belowR", obst)
+                    if d:
+                        self.radj[(b, (m1,), r)] = d
 
     def solve(self):
         self.solve_single()
@@ -390,6 +387,12 @@ def make_fea(info, glyphs, kinds, style):
         spec = defaultdict(lambda: defaultdict(list))  # (base, m2, total) -> m1 list
         for (base, m1, m2), d in pairadj.items():
             spec[(base, m2, (d[0] + M.pair_shift(m2), d[1]))][0].append(m1)
+        if pairadj:
+            tspec = defaultdict(list)
+            for (base, m1, m2, m3), d in M.tripadj.items():
+                tspec[(base, m2, m3, (d[0] + M.pair_shift(m2, m3), d[1]))].append(m1)
+            for (base, m2, m3, tot), m1s in tspec.items():
+                b(f"    pos {base} {_cls(m1s)}' lookup {adj(*tot)} {m2} {m3};")
         for (base, m2, tot), v in spec.items():
             b(f"    pos {base} {_cls(v[0])}' lookup {adj(*tot)} {m2};")
         # triples then pairs
@@ -407,7 +410,7 @@ def make_fea(info, glyphs, kinds, style):
         centring("centre_above", "@K_above", M.above, {})
 
     # prepositive below accents next to vowels
-    if getattr(M, "radj", None):
+    if M.by_kind["belowR"]:
         b("  lookup belowfit {\n    lookupflag UseMarkFilteringSet @BELOWSET;")
         grp = defaultdict(list)       # (ctx[1:], d, mark, base) -> m1 list
         for (base, ctx, r), d in M.radj.items():
@@ -415,6 +418,11 @@ def make_fea(info, glyphs, kinds, style):
         grp2 = defaultdict(list)      # (rest, d, mark, m1s) -> bases
         for (rest, d, r, base), m1s in grp.items():
             grp2[(rest, d, r, tuple(sorted(m1s)))].append(base)
+        gshift = defaultdict(list)
+        for m in M.below:
+            gshift[M.pair_shift(m)].append(m)
+        for s2, g2 in gshift.items():
+            b(f"    pos @K_below {_cls(g2)} @K_belowR' lookup {adj(s2, 0)};")
         for (rest, d, r, m1s), bs in sorted(grp2.items(), key=lambda kv: -len(kv[0][0])):
             a_ = adj(*d)
             mid = " ".join(rest)
@@ -435,6 +443,11 @@ def make_fea(info, glyphs, kinds, style):
     # TOPFIT
     if M.topadj or M.by_kind["rafe"]:
         b("  lookup topfit {\n    lookupflag UseMarkFilteringSet @TOPSET;")
+        if hol and M.above:
+            hb_ = M.mgeo[hol[0]].b
+            pr = int(round((hb_[3] - hb_[1]) + gap * 0.7))
+            b(f"    pos {_cls(hol)} @K_above' lookup {adj(0, pr)} @K_above;")
+            b(f"    pos @K_above' lookup {adj(0, pr)} @K_above {_cls(hol)};")
         grouped = defaultdict(list)  # (fixed, d, mark) -> bases
         for (base, fixed, m), d in M.topadj.items():
             grouped[(fixed, d, m)].append(base)

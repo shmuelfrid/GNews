@@ -3,95 +3,39 @@
  "sets": {
   "clusters": {
    "tested": 3074,
-   "failing": 3,
-   "touching": 2,
-   "by_category": {
-    "marks": 3
-   },
-   "top_pairs": [
-    [
-     "marks:revia/holam",
-     2
-    ],
-    [
-     "marks:dehi/segol",
-     1
-    ]
-   ],
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
    "y_extent": [
-    -342.3680419921875,
-    865.1806793212891
+    -295.8399963378906,
+    924.1806793212891
    ],
-   "examples": [
-    "רֹ֝֗",
-    "עֹ֝֗",
-    "שֶׁ֣֭"
-   ]
+   "examples": []
   },
   "synthetic": {
    "tested": 6890,
-   "failing": 20,
-   "touching": 18,
-   "by_category": {
-    "own": 19,
-    "marks": 1
-   },
-   "top_pairs": [
-    [
-     "own:merkha/finaltsadi",
-     11
-    ],
-    [
-     "own:merkha/qof",
-     4
-    ],
-    [
-     "own:sheva/finalkaf",
-     1
-    ],
-    [
-     "own:hiriq/finalkaf",
-     1
-    ],
-    [
-     "own:sheva/finalpe",
-     1
-    ],
-    [
-     "own:hiriq/finalpe",
-     1
-    ],
-    [
-     "marks:yetiv/hatafsegol",
-     1
-    ]
-   ],
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
    "y_extent": [
     -434.7823944091797,
     971.8000030517578
    ],
-   "examples": [
-    "ךְֽ֥",
-    "ךִֽ֥",
-    "ףְֽ֥",
-    "ףִֽ֥",
-    "ץְֽ֥",
-    "ץֱ֚",
-    "ץֱֽ֥",
-    "ץֲֽ֥",
-    "ץֳֽ֥",
-    "ץִֽ֥",
-    "ץֵֽ֥",
-    "ץֶֽ֥",
-    "ץַֽ֥",
-    "ץָֽ֥",
-    "ץֻֽ֥",
-    "ץׇֽ֥",
-    "קֱֽ֥",
-    "קֲֽ֥",
-    "קֳֽ֥",
-    "קֻֽ֥"
-   ]
+   "examples": []
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -295.8399963378906,
+    924.1806793212891
+   ],
+   "examples": []
   }
  }
 }

@@ -75,6 +75,16 @@ def build(font_id, out_dir=None, quiet=False):
     return ttf
 
 
+def build_if_stale(font_id):
+    """rebuild only when the design / engine sources are newer than the compiled font"""
+    import glob
+    ttf = os.path.join(ROOT, "dist", f"{font_id}.ttf")
+    srcs = glob.glob(os.path.join(ROOT, "engine", "*.py")) + [os.path.join(ROOT, "fonts", font_id, "design.py")]
+    if os.path.exists(ttf) and os.path.getmtime(ttf) >= max(os.path.getmtime(s) for s in srcs):
+        return ttf
+    return build(font_id, quiet=True)
+
+
 if __name__ == "__main__":
     for fid in sys.argv[1:]:
         build(fid)

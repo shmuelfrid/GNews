@@ -6,9 +6,10 @@
   python3 -m engine.proof <font_id> taamim              every cantillation mark + multi-mark stacks
   python3 -m engine.proof <font_id> text [perek ...]    Tehillim as on a phone (light + dark, with/without taamim)
   python3 -m engine.proof <font_id> all                 everything above
+  python3 -m engine.proof all compare                   the three fonts side by side (proofs/compare.png)
 
 PNG files are written to proofs/<font_id>/<sheet>.png  (open them with the Read tool).
-Options:  --size N (px, for text)   --out path.png   --marks (include marks in `glyphs`)
+Options:  --scale S (glyphs zoom, default 0.26; use 0.6-1.0 to inspect joins)   --size N (px, for text)   --out path.png   --marks (include marks in `glyphs`)
 """
 from __future__ import annotations
 import os, sys, subprocess, html
@@ -32,7 +33,7 @@ def _out(font_id, sheet, out=None):
 
 
 # ------------------------------------------------------------------ outline proof
-def glyph_proof(font_id, names=None, out=None, with_marks=False, cols=7):
+def glyph_proof(font_id, names=None, out=None, with_marks=False, scale=0.26):
     info, glyphs, kinds, style = D.load(font_id, with_marks=with_marks)
     if not names:
         names = [n for n in C.LETTER_NAMES if n in glyphs]
@@ -66,7 +67,7 @@ def glyph_proof(font_id, names=None, out=None, with_marks=False, cols=7):
         b = g.bounds
         label = f"{n}  adv {g.adv}" + (f"  x {b[0]:.0f}..{b[2]:.0f}  y {b[1]:.0f}..{b[3]:.0f}" if b else "")
         cells.append(
-            f'<div class="c"><svg viewBox="0 {-top} {cw} {cellh}" width="{cw*0.26:.0f}" height="{cellh*0.26:.0f}">'
+            f'<div class="c"><svg viewBox="0 {-top} {cw} {cellh}" width="{cw*scale:.0f}" height="{cellh*scale:.0f}">'
             f'{guides}{side}<path transform="translate({ox} 0) scale(1 -1)" d="{g.shape.svg_d()}" fill="#111" fill-opacity=".82"/>'
             f'{anchors}</svg><div class="l">{html.escape(label)}</div></div>')
     page = ('<meta charset="utf8"><style>body{font:12px sans-serif;margin:16px;background:#fff}'
@@ -82,7 +83,7 @@ def glyph_proof(font_id, names=None, out=None, with_marks=False, cols=7):
 # ------------------------------------------------------------------ font-based sheets
 def _page(font_id, body, extra_css=""):
     from . import build
-    build.build(font_id, quiet=True)
+    build.build_if_stale(font_id)
     ttf = os.path.join(ROOT, "dist", f"{font_id}.ttf")
     return (f'<meta charset="utf8"><style>@font-face{{font-family:"F";src:url("file://{ttf}")}}'
             'body{margin:20px;background:#fff;color:#111;font-family:sans-serif}'
@@ -188,6 +189,29 @@ def text_sheet(font_id, pereks=(1, 23), size=22, out=None, taamim=True):
     return _write(font_id, "text", page, out, width=390 * len(cols) + 14 * len(cols) + 40)
 
 
+def compare_sheet(out=None, fonts=("ashrei", "neimot", "shalva")):
+    """all fonts side by side: python3 -m engine.proof all compare"""
+    from . import build
+    css, rows = "", ""
+    line = "אַשְׁרֵי־הָאִ֗ישׁ אֲשֶׁ֤ר לֹ֥א הָלַךְ֮ בַּעֲצַ֢ת רְשָׁ֫עִ֥ים"
+    ch = corpus.load()
+    para = " ".join(ch[22])
+    for f in fonts:
+        if not os.path.exists(os.path.join(ROOT, "fonts", f, "design.py")):
+            continue
+        build.build_if_stale(f)
+        css += f'@font-face{{font-family:"{f}";src:url("file://{ROOT}/dist/{f}.ttf")}}'
+        rows += (f'<h4>{f}</h4><div style="font-family:{f};font-size:60px;direction:rtl;line-height:1.9">{line}</div>'
+                 f'<div style="font-family:{f};font-size:44px;direction:rtl;line-height:1.5">{" ".join(ALEFBET)}</div>'
+                 f'<div style="display:flex;gap:30px;direction:rtl"><div style="font-family:{f};font-size:20px;direction:rtl;line-height:1.95;width:390px;text-align:justify">{para}</div>'
+                 f'<div style="font-family:{f};font-size:16px;direction:rtl;line-height:1.95;width:330px;text-align:justify">{corpus.strip_taamim(para)}</div></div>')
+    page = f'<meta charset="utf8"><style>{css}body{{margin:20px}}h4{{font:600 13px sans-serif;color:#888;margin:18px 0 0}}</style>{rows}'
+    path = out or os.path.join(ROOT, "proofs", "compare.png")
+    hp = path[:-4] + ".html"
+    open(hp, "w", encoding="utf8").write(page)
+    return shot(hp, path, width=1300, dpr=2)
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -201,14 +225,19 @@ def main(argv):
             opts["size"] = int(rest[i + 1]); i += 2
         elif rest[i] == "--out":
             opts["out"] = rest[i + 1]; i += 2
+        elif rest[i] == "--scale":
+            opts["scale"] = float(rest[i + 1]); i += 2
         elif rest[i] == "--marks":
             opts["marks"] = True; i += 1
         else:
             args.append(rest[i]); i += 1
     out = opts.get("out")
     res = []
+    if sheet == "compare":
+        print(compare_sheet(out))
+        return
     if sheet in ("glyphs",):
-        res.append(glyph_proof(font_id, args or None, out, with_marks=opts.get("marks", False)))
+        res.append(glyph_proof(font_id, args or None, out, with_marks=opts.get("marks", False), scale=opts.get("scale", 0.26)))
     if sheet in ("letters", "all"):
         res.append(letters_sheet(font_id, out))
     if sheet in ("nikud", "all"):

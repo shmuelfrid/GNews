@@ -25,7 +25,7 @@ class Checker:
     def __init__(self, font_id, rebuild=True):
         self.font_id = font_id
         if rebuild:
-            build.build(font_id, quiet=True)
+            build.build_if_stale(font_id)
         self.info, self.glyphs, self.kinds, _ = D.load(font_id)
         data = open(os.path.join(ROOT, "dist", f"{font_id}.ttf"), "rb").read()
         self.face = hb.Face(data)
