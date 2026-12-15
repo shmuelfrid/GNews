@@ -1,0 +1,68 @@
+{
+ "font": "rina-900",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 1,
+   "touching": 0,
+   "by_category": {
+    "own": 1
+   },
+   "top_pairs": [
+    [
+     "own:upperdot/lamed",
+     1
+    ]
+   ],
+   "y_extent": [
+    -333.4875030517578,
+    1011.3961181640625
+   ],
+   "examples": [
+    "לֵׅ֗ׄ"
+   ]
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 1,
+   "touching": 1,
+   "by_category": {
+    "marks": 1
+   },
+   "top_pairs": [
+    [
+     "marks:revia/rafe",
+     1
+    ]
+   ],
+   "y_extent": [
+    -498.4875030517578,
+    1007.2256774902344
+   ],
+   "examples": [
+    "לֿ֗"
+   ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 1,
+   "touching": 0,
+   "by_category": {
+    "own": 1
+   },
+   "top_pairs": [
+    [
+     "own:upperdot/lamed",
+     1
+    ]
+   ],
+   "y_extent": [
+    -333.4875030517578,
+    1011.3961181640625
+   ],
+   "examples": [
+    "לׅׄוּׅׄלֵׅ֗ׄאׅׄ"
+   ]
+  }
+ }
+}

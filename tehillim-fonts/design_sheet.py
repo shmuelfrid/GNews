@@ -1,4 +1,4 @@
-"""Font design sheet for feedback: the three fonts, nikud only (no taamim), as a printable PDF.
+"""Font design sheet for feedback: the four fonts, nikud only (no taamim), as a printable PDF.
 
   python3 design_sheet.py        -> feedback/Tehillim-fonts-design-sheet.pdf
 """
@@ -14,7 +14,9 @@ FONTS = [("ashrei", "Ashrei", "The familiar one",
          ("neimot", "Neimot", "The clear one",
           "A clean, open sans with even strokes. Built for small phone sizes and dark mode."),
          ("shalva", "Shalva", "The warm one",
-          "A soft hand written with a broad reed pen. Calm and bookish, for long reading sessions.")]
+          "A soft hand written with a broad reed pen. Calm and bookish, for long reading sessions."),
+         ("rina", "Rina", "The everyday one",
+          "Modelled on Noto Sans Hebrew, the font most phones already show, refined: softer corners, more open shapes, clearer nekudos.")]
 
 NIKUD_ONLY = re.compile("[֑-ֽ֯׀ׅׄ]")   # taamim, meteg, paseq, upper/lower dots
 
@@ -67,10 +69,10 @@ def build():
         for _, fam, *_ in FONTS)
     pages.append(page(f'''
       <div class="kicker">Design sheet · for feedback</div>
-      <h1>Three Hebrew fonts for reading Tehillim on a phone</h1>
-      <p class="lead">Three original typefaces with full nekudos, designed so pointed text is easy and comfortable
+      <h1>Four Hebrew fonts for reading Tehillim on a phone</h1>
+      <p class="lead">Four original typefaces with full nekudos, designed so pointed text is easy and comfortable
       to read on a screen. Everything in this sheet is shown <b>with nekudos only</b> (no trop), the way most people
-      say Tehillim. All three fonts also support the full set of taamim.</p>
+      say Tehillim. All four fonts also support the full set of taamim.</p>
       {rows}
       <div class="ask"><b>What we would love to hear</b>
       <ol><li>Which font would you most like to daven or say Tehillim from, and why?</li>
@@ -80,7 +82,7 @@ def build():
       <div class="label" style="margin-top:14pt">Each font comes in eight weights, from ExtraLight to Black</div>{strip}
     ''', "cover"))
 
-    # 2 same text, three fonts, phone size
+    # 2 same text, four fonts, phone size
     cols = "".join(
         f'<div class="col"><div class="label"><b>{fam}</b> · {tag}</div>'
         f'<p class="heb read" style="font-family:{fam}"><span class="ph">תהלים כג</span>{pasuk_html(ps23)}</p></div>'
@@ -152,15 +154,15 @@ h2 {{ font-family: "Inter Display", Inter; font-size: 20pt; margin: 0 0 4pt; fon
 .sub {{ font-size: 10pt; color: #5b6570; margin: 0 0 14pt; }}
 .label {{ font-size: 9pt; color: #5b6570; margin-bottom: 4pt; }}
 .heb {{ direction: rtl; unicode-bidi: isolate; }}
-.cover-font {{ display: flex; align-items: center; gap: 18pt; border-top: 1px solid #e3e7ea; padding: 10pt 0; }}
-.cover-font .big {{ font-size: 25pt; line-height: 1.7; flex: 1; text-align: right; }}
+.cover-font {{ display: flex; align-items: center; gap: 18pt; border-top: 1px solid #e3e7ea; padding: 5pt 0; }}
+.cover-font .big {{ font-size: 23pt; line-height: 1.55; flex: 1; text-align: right; }}
 .cover-font .meta {{ width: 2.5in; font-size: 10pt; line-height: 1.45; order: -1; }}
 .cover-font .meta span {{ color: #5b6570; }}
 .ask {{ margin-top: 16pt; background: #f2f6f7; border-radius: 10pt; padding: 12pt 16pt; font-size: 10pt; line-height: 1.5; }}
 .pairs {{ font-family: Neimot; font-size: 13pt; text-align: left; direction: rtl; display: inline-block; margin: 2pt 0; }}
 .strip {{ display: flex; align-items: baseline; gap: 12pt; border-top: 1px solid #eef1f3; font-size: 9pt; }}
 .strip b {{ width: 0.8in; }}
-.strip .heb {{ flex: 1; display: flex; justify-content: space-between; font-size: 17pt; line-height: 1.7; }}
+.strip .heb {{ flex: 1; display: flex; justify-content: space-between; font-size: 15pt; line-height: 1.55; }}
 .strip i {{ font-style: normal; }}
 .wblock {{ display: grid; grid-template-columns: 0.8in 2.15in 1fr; align-items: center; gap: 12pt; border-top: 1px solid #eef1f3; padding: 7pt 0; }}
 .wname {{ font-size: 8pt; color: #5b6570; line-height: 1.3; }}
@@ -169,7 +171,7 @@ h2 {{ font-family: "Inter Display", Inter; font-size: 20pt; margin: 0 0 4pt; fon
 .wtext {{ font-size: 11.5pt; line-height: 1.8; margin: 0; text-align: justify; }}
 .wtext .n {{ font-size: .6em; color: #8a939c; margin-inline-end: .25em; }}
 .ask ol {{ margin: 6pt 0 0; padding-left: 16pt; }}
-.cols {{ display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16pt; }}
+.cols {{ display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12pt; }}
 .read {{ font-size: 15pt; line-height: 2.0; text-align: justify; margin: 0; }}
 .read.sm {{ font-size: 14pt; line-height: 1.95; }}
 .tiles {{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 6pt; }}

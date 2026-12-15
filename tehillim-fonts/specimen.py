@@ -6,7 +6,8 @@ from engine import corpus, charset as C, build
 
 FONTS = [("ashrei", "Ashrei", "The familiar one", "A traditional siddur-style serif, rebuilt for screens."),
          ("neimot", "Neimot", "The clear one", "A clean, open sans for small sizes and dark mode."),
-         ("shalva", "Shalva", "The warm one", "A soft reed-pen book hand for long sessions.")]
+         ("shalva", "Shalva", "The warm one", "A soft reed-pen book hand for long sessions."),
+         ("rina", "Rina", "The everyday one", "Noto Sans Hebrew's familiar shapes, refined: softer, more open, clearer nekudos.")]
 PEREKS = [1, 23, 121, 130, 150]
 TAAM_LABEL = {
     "etnahta": "Etnachta", "segolta": "Segolta", "shalshelet": "Shalshelet", "zaqefqatan": "Zakef katan",
@@ -62,7 +63,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tehillim reading fonts</title>
-<meta name="claude:search" content="A type specimen for three original Hebrew fonts made for reading Tehillim on a phone: Ashrei, Neimot and Shalva. Switch between the fonts, change the size, turn the cantillation marks on or off, and read five chapters of Psalms. Below the reader are charts of every letter with every vowel point, every cantillation mark, punctuation, and every letter and mark combination that occurs in Psalms.">
+<meta name="claude:search" content="A type specimen for four original Hebrew fonts made for reading Tehillim on a phone: Ashrei, Neimot, Shalva and Rina. Switch between the fonts, change the size, turn the cantillation marks on or off, and read five chapters of Psalms. Below the reader are charts of every letter with every vowel point, every cantillation mark, punctuation, and every letter and mark combination that occurs in Psalms.">
 <style>
 /*FACES*/
 :root{
@@ -123,8 +124,8 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:65ch}
 <body>
 <div class="wrap">
 <header>
-  <h1>Three fonts for reading Tehillim on a screen</h1>
-  <p class="lead">Ashrei, Neimot and Shalva are original Hebrew typefaces with full nikud and taamim. Each comes in eight weights. Pick a font, a weight and a size, then read. Everything on this page follows your choice.</p>
+  <h1>Four fonts for reading Tehillim on a screen</h1>
+  <p class="lead">Ashrei, Neimot, Shalva and Rina are original Hebrew typefaces with full nikud and taamim. Each comes in eight weights. Pick a font, a weight and a size, then read. Everything on this page follows your choice.</p>
 </header>
 <div class="bar">
   <div class="seg" id="fontseg" role="group" aria-label="Font"></div>
@@ -139,7 +140,7 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:65ch}
   <div class="phone" id="phone"></div>
   <div class="side">
     <div>
-      <h2 style="margin-top:0">The three side by side</h2>
+      <h2 style="margin-top:0">The four side by side</h2>
       <div class="trio" id="trio"></div>
     </div>
     <div>
