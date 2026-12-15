@@ -114,8 +114,9 @@ class Model:
         self.info, self.glyphs, self.kinds = info, glyphs, kinds
         self.gap = info["mark_gap"]
         self.clr = info.get("clearance", 20)
-        self.marks = [n for n in C.MARK_NAMES if n in glyphs]
-        self.kind = {n: C.MARK_KIND[n] for n in self.marks}
+        extra = {"dagesh.sm": "dagesh"}          # alternates made by the weight stage
+        self.marks = [n for n in C.MARK_NAMES if n in glyphs] + [n for n in extra if n in glyphs]
+        self.kind = {n: C.MARK_KIND.get(n, extra.get(n)) for n in self.marks}
         self.bases = [n for n in glyphs if kinds[n] == "base"]
         self.letters = [n for n in C.LETTER_NAMES if n in glyphs]
         self.fit_bases = self.letters + [n for n in ("dottedcircle",) if n in glyphs]
@@ -341,6 +342,12 @@ def make_fea(info, glyphs, kinds, style):
     w(f"@TOPSET = {_cls(top_all + hol + M.by_kind['shindot'] + M.by_kind['sindot'] + M.by_kind['rafe'])};")
     w(f"@BELOWSET = {_cls(M.below + M.by_kind['belowR'])};")
     w("table GDEF { GlyphClassDef @BASES, , @MARKS, ; } GDEF;\n")
+    if "dagesh.sm" in glyphs and info.get("small_dagesh"):
+        # letters too tight for the full dagesh in this weight take the smaller one
+        sd = _cls(info['small_dagesh'])
+        dots = [d for d in ("shindot", "sindot") if d in glyphs]
+        w(f"feature ccmp {{\n  sub {sd} dagesh' by dagesh.sm;\n"
+          + (f"  sub {sd} {_cls(dots)} dagesh' by dagesh.sm;\n" if dots else "") + "} ccmp;\n")
 
     # --- single-pos nudges used by chaining rules
     used = set()

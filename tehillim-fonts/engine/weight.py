@@ -63,28 +63,55 @@ def deltas(info, style, w):
     return dx, dy, md, dy0
 
 
-def refit_dagesh(glyphs, kinds, info, want=34, reach=90, step=6):
+def _fit_dot(g, dg, k, want, reach, step):
+    """nearest spot for dot `dg` inside letter g with the most clearance; returns (pos, margin)"""
+    db = dg.bounds
+    ax, ay = g.anchors["dagesh"]
+    x0, _, x1, _ = g.shape.bounds
+    x0, x1 = min(x0, 6), max(x1, g.adv - 6)         # anywhere within the letter's own advance
+    ok = lambda px, py: (px + db[0] >= x0 and px + db[2] <= x1
+                         and py + db[1] >= 0.17 * k and py + db[3] <= 0.9 * k)
+    cands = sorted(((ax + ix * step, ay + iy * step) for ix in range(-reach // step, reach // step + 1)
+                    for iy in range(-reach // step, reach // step + 1)),
+                   key=lambda t: (t[0] - ax) ** 2 + (t[1] - ay) ** 2)
+    cands = [c for c in cands if ok(*c)] or [(ax, ay)]
+    for margin in (want, want * 0.7, want * 0.45, want * 0.35, want * 0.25, 4, 0):
+        grown = offset(g.shape, margin, margin) if margin else g.shape
+        for px, py in cands:
+            if (dg.move(px, py) & grown).empty():
+                return (px, py), margin
+    return (ax, ay), -1
+
+
+def refit_dagesh(glyphs, kinds, info, want=34, reach=168, step=8, need=12):
     """move each letter's dagesh anchor to the nearest spot inside its counter with `want` units of
-    clearance (or, failing that, the spot with the most clearance)"""
-    import pathops
+    clearance (or, failing that, the most clearance there is).  The dot must stay within the letter's
+    own advance and well above the baseline, so it never meets the next letter or a vowel below.
+    Letters that cannot give even `need` units get a smaller dot (dagesh.sm, swapped in by ccmp)."""
     dg = glyphs["dagesh"].shape
+    k = info["kav"]
+    tight = []
     for n, g in glyphs.items():
         if kinds.get(n) != "base" or "dagesh" not in g.anchors or g.shape.empty():
             continue
-        ax, ay = g.anchors["dagesh"]
-        best = None
-        for margin in (want, want * 0.7, want * 0.45, want * 0.25, 4):
-            grown = offset(g.shape, margin, margin)
-            cands = sorted(((ix * step, iy * step) for ix in range(-reach // step, reach // step + 1)
-                            for iy in range(-reach // step, reach // step + 1)), key=lambda t: t[0] ** 2 + t[1] ** 2)
-            for ddx, ddy in cands:
-                if (dg.move(ax + ddx, ay + ddy) & grown).empty():
-                    best = (ax + ddx, ay + ddy)
-                    break
-            if best:
-                break
-        if best and best != (ax, ay):
-            g.anchors["dagesh"] = (int(best[0]), int(best[1]))
+        pos, m = _fit_dot(g, dg, k, want, reach, step)
+        g.anchors["dagesh"] = (int(pos[0]), int(pos[1]))
+        if m < need and n in _letters():
+            tight.append(n)
+    if tight:
+        r = (dg.bounds[2] - dg.bounds[0]) * 0.11
+        small = offset(dg, -r, -r)
+        glyphs["dagesh.sm"] = Glyph(small, 0, {})
+        kinds["dagesh.sm"] = "mark"
+        for n in tight:
+            pos, _ = _fit_dot(glyphs[n], small, k, want, reach, step)
+            glyphs[n].anchors["dagesh"] = (int(pos[0]), int(pos[1]))
+        info["small_dagesh"] = tight
+
+
+def _letters():
+    from . import charset as C
+    return set(C.LETTER_NAMES)
 
 
 def apply(info, style, glyphs, kinds, w):
