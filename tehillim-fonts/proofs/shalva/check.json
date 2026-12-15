@@ -3,71 +3,54 @@
  "sets": {
   "clusters": {
    "tested": 3074,
-   "failing": 1,
-   "touching": 0,
+   "failing": 3,
+   "touching": 2,
    "by_category": {
-    "marks": 1
+    "marks": 3
    },
    "top_pairs": [
     [
      "marks:revia/holam",
+     2
+    ],
+    [
+     "marks:dehi/segol",
      1
     ]
    ],
    "y_extent": [
-    -332.0517272949219,
-    858.6080780029297
+    -342.3680419921875,
+    865.1806793212891
    ],
    "examples": [
-    "עֹ֝֗"
+    "רֹ֝֗",
+    "עֹ֝֗",
+    "שֶׁ֣֭"
    ]
   },
   "synthetic": {
    "tested": 6890,
-   "failing": 28,
-   "touching": 28,
+   "failing": 20,
+   "touching": 18,
    "by_category": {
-    "own": 28
+    "own": 19,
+    "marks": 1
    },
    "top_pairs": [
     [
      "own:merkha/finaltsadi",
-     9
+     11
     ],
     [
      "own:merkha/qof",
-     9
+     4
     ],
     [
-     "own:hatafpatah/finalkaf",
+     "own:sheva/finalkaf",
      1
     ],
     [
-     "own:hatafqamats/finalkaf",
-     1
-    ],
-    [
-     "own:tsere/finalkaf",
-     1
-    ],
-    [
-     "own:segol/finalkaf",
-     1
-    ],
-    [
-     "own:patah/finalkaf",
-     1
-    ],
-    [
-     "own:qamats/finalkaf",
-     1
-    ],
-    [
-     "own:qubuts/finalkaf",
-     1
-    ],
-    [
-     "own:qamatsqatan/finalkaf",
+     "own:hiriq/finalkaf",
      1
     ],
     [
@@ -77,24 +60,24 @@
     [
      "own:hiriq/finalpe",
      1
+    ],
+    [
+     "marks:yetiv/hatafsegol",
+     1
     ]
    ],
    "y_extent": [
-    -412.0517272949219,
-    922.3425140380859
+    -434.7823944091797,
+    971.8000030517578
    ],
    "examples": [
-    "ךֲֽ֥",
-    "ךֳֽ֥",
-    "ךֵֽ֥",
-    "ךֶֽ֥",
-    "ךַֽ֥",
-    "ךָֽ֥",
-    "ךֻֽ֥",
-    "ךׇֽ֥",
+    "ךְֽ֥",
+    "ךִֽ֥",
     "ףְֽ֥",
     "ףִֽ֥",
     "ץְֽ֥",
+    "ץֱ֚",
+    "ץֱֽ֥",
     "ץֲֽ֥",
     "ץֳֽ֥",
     "ץִֽ֥",
@@ -102,38 +85,12 @@
     "ץֶֽ֥",
     "ץַֽ֥",
     "ץָֽ֥",
+    "ץֻֽ֥",
     "ץׇֽ֥",
     "קֱֽ֥",
     "קֲֽ֥",
     "קֳֽ֥",
-    "קֵֽ֥",
-    "קֶֽ֥",
-    "קַֽ֥",
-    "קָֽ֥",
-    "קֻֽ֥",
-    "קׇֽ֥"
-   ]
-  },
-  "words": {
-   "tested": 12360,
-   "failing": 2,
-   "touching": 0,
-   "by_category": {
-    "marks": 2
-   },
-   "top_pairs": [
-    [
-     "marks:revia/holam",
-     2
-    ]
-   ],
-   "y_extent": [
-    -332.0517272949219,
-    858.6080780029297
-   ],
-   "examples": [
-    "מִגְדַּל־עֹ֝֗ז",
-    "עֹ֝֗ז"
+    "קֻֽ֥"
    ]
   }
  }

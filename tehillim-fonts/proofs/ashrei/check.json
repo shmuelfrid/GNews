@@ -1,0 +1,145 @@
+{
+ "font": "ashrei",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -341.6096496582031,
+    865.3509368896484
+   ],
+   "examples": []
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 32,
+   "touching": 30,
+   "by_category": {
+    "own": 32
+   },
+   "top_pairs": [
+    [
+     "own:merkha/finaltsadi",
+     11
+    ],
+    [
+     "own:merkha/qof",
+     6
+    ],
+    [
+     "own:hatafpatah/finalkaf",
+     1
+    ],
+    [
+     "own:hatafqamats/finalkaf",
+     1
+    ],
+    [
+     "own:tsere/finalkaf",
+     1
+    ],
+    [
+     "own:segol/finalkaf",
+     1
+    ],
+    [
+     "own:patah/finalkaf",
+     1
+    ],
+    [
+     "own:qamats/finalkaf",
+     1
+    ],
+    [
+     "own:qamatsqatan/finalkaf",
+     1
+    ],
+    [
+     "own:hatafpatah/finalpe",
+     1
+    ],
+    [
+     "own:hatafqamats/finalpe",
+     1
+    ],
+    [
+     "own:tsere/finalpe",
+     1
+    ],
+    [
+     "own:segol/finalpe",
+     1
+    ],
+    [
+     "own:patah/finalpe",
+     1
+    ],
+    [
+     "own:qamats/finalpe",
+     1
+    ],
+    [
+     "own:qubuts/finalpe",
+     1
+    ],
+    [
+     "own:qamatsqatan/finalpe",
+     1
+    ]
+   ],
+   "y_extent": [
+    -411.6096496582031,
+    946.9600067138672
+   ],
+   "examples": [
+    "ךֲֽ֥",
+    "ךֳֽ֥",
+    "ךֵֽ֥",
+    "ךֶֽ֥",
+    "ךַֽ֥",
+    "ךָֽ֥",
+    "ךׇֽ֥",
+    "ףֲֽ֥",
+    "ףֳֽ֥",
+    "ףֵֽ֥",
+    "ףֶֽ֥",
+    "ףַֽ֥",
+    "ףָֽ֥",
+    "ףֻֽ֥",
+    "ףׇֽ֥",
+    "ץְֽ֥",
+    "ץֱֽ֥",
+    "ץֲֽ֥",
+    "ץֳֽ֥",
+    "ץִֽ֥",
+    "ץֵֽ֥",
+    "ץֶֽ֥",
+    "ץַֽ֥",
+    "ץָֽ֥",
+    "ץֻֽ֥",
+    "ץׇֽ֥",
+    "קֱֽ֥",
+    "קֲֽ֥",
+    "קֳֽ֥",
+    "קֵֽ֥",
+    "קֶֽ֥",
+    "קֻֽ֥"
+   ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -341.6096496582031,
+    865.3509368896484
+   ],
+   "examples": []
+  }
+ }
+}
