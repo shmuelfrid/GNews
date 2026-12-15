@@ -212,6 +212,31 @@ def compare_sheet(out=None, fonts=("ashrei", "neimot", "shalva")):
     return shot(hp, path, width=1300, dpr=2)
 
 
+def weights_sheet(base, out=None, weights=None):
+    """all weights of one family: python3 -m engine.proof <font_id> weights"""
+    from . import build, weight as W
+    weights = weights or list(W.WEIGHTS)
+    line = "אַשְׁרֵי־הָאִ֗ישׁ אֲשֶׁ֤ר לֹ֥א הָלַךְ֮ בַּעֲצַ֢ת רְשָׁ֫עִ֥ים"
+    small = corpus.load()[22][0]
+    css, rows = "", ""
+    for w in weights:
+        fid = W.font_id(base, w)
+        build.build_if_stale(fid)
+        css += f'@font-face{{font-family:"w{w}";src:url("file://{ROOT}/dist/{fid}.ttf")}}'
+        rows += (f'<div class="r"><div class="l">{w} {W.WEIGHTS[w]}</div>'
+                 f'<div class="t" style="font-family:w{w};font-size:50px">{line}</div>'
+                 f'<div class="t" style="font-family:w{w};font-size:18px;width:330px">{small}</div></div>')
+    page = (f'<meta charset="utf8"><style>{css}body{{margin:20px;background:#fff;color:#111}}'
+            '.r{display:flex;align-items:center;gap:26px;border-bottom:1px solid #eee;padding:6px 0}'
+            '.l{font:600 13px sans-serif;color:#888;width:110px}.t{direction:rtl;line-height:1.9}</style>'
+            f'<h3 style="font:600 16px sans-serif">{base}: 8 weights</h3>{rows}')
+    path = out or os.path.join(ROOT, "proofs", base, "weights.png")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    hp = path[:-4] + ".html"
+    open(hp, "w", encoding="utf8").write(page)
+    return shot(hp, path, width=1500, dpr=2)
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -235,6 +260,9 @@ def main(argv):
     res = []
     if sheet == "compare":
         print(compare_sheet(out))
+        return
+    if sheet == "weights":
+        print(weights_sheet(font_id, out))
         return
     if sheet in ("glyphs",):
         res.append(glyph_proof(font_id, args or None, out, with_marks=opts.get("marks", False), scale=opts.get("scale", 0.26)))

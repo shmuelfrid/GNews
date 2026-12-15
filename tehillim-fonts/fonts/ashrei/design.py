@@ -24,7 +24,8 @@ import math
 from engine.draw import *
 
 INFO = dict(family="Ashrei", kav=570, ascender=1040, descender=-470, space=236,
-            below_y=-84, mark_gap=46)
+            below_y=-84, mark_gap=46,
+            stems=(59, 112), weight_join="miter", roof_share=0.45)
 MARK_STYLE = dict(dot=50, dot_kind="diamond", dagesh=47, bar=56, stem_len=100, meteg_h=176, bar_round=0.12, vowel_w=200,
                   meteg_w=50, taam=58, taam_scale=1.32, taam_contrast=0.12, taam_dot=44, taam_dot_kind="diamond")
 

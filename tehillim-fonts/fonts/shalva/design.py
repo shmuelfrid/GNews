@@ -18,7 +18,8 @@ import math
 from engine.draw import *
 
 INFO = dict(family="Shalva", kav=565, ascender=1010, descender=-460, space=255,
-            below_y=-74, mark_gap=50)
+            below_y=-74, mark_gap=50,
+            stems=(68, 106), roof_share=0.7)
 MARK_STYLE = dict(dot=46, dot_kind="diamond", bar=60, bar_round=0.42, vowel_w=216, stem=54, stem_len=104, meteg_w=46, meteg_h=186,
                   dagesh=41, taam=58, taam_scale=1.34, taam_contrast=0.22, taam_angle=-24, rafe_h=40,
                   gap_x=40, hataf_gap=46)

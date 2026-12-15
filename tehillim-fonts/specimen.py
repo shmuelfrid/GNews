@@ -29,10 +29,13 @@ LETTERS = [chr(cp) for _, cp in C.LETTERS]
 def main():
     out = os.path.join(ROOT, "specimen")
     os.makedirs(out, exist_ok=True)
-    for fid, *_ in FONTS:
-        if "--nobuild" not in sys.argv:
-            build.build_if_stale(fid)
-        shutil.copy(os.path.join(ROOT, "dist", f"{fid}.woff2"), os.path.join(out, f"{fid}.woff2"))
+    from engine import weight as W
+    for base, *_ in FONTS:
+        for w in W.WEIGHTS:
+            fid = W.font_id(base, w)
+            if "--nobuild" not in sys.argv:
+                build.build_if_stale(fid)
+            shutil.copy(os.path.join(ROOT, "dist", f"{fid}.woff2"), os.path.join(out, f"{fid}.woff2"))
     ch = corpus.load()
     uc = corpus.unique_clusters(ch)
     clusters = sorted(uc, key=lambda c: (c[0], len(c), c))
@@ -43,10 +46,11 @@ def main():
         vowels=[[MK[n], lab] for n, lab in VOWELS],
         taamim=[[MK[n], TAAM_LABEL[n], "%04X" % cp, k] for n, cp, k in C.MARKS if n in TAAM_LABEL],
         fonts=[list(f) for f in FONTS],
+        weights=[[w, n] for w, n in W.WEIGHTS.items()],
         stats=dict(words=len(corpus.words(ch)), clusters=len(uc)),
     )
-    faces = "".join(f'@font-face{{font-family:"{fam}";src:url("{fid}.woff2") format("woff2");font-display:block}}'
-                    for fid, fam, *_ in FONTS)
+    faces = "".join(f'@font-face{{font-family:"{fam}";font-weight:{w};src:url("{W.font_id(fid, w)}.woff2") format("woff2");font-display:block}}'
+                    for fid, fam, *_ in FONTS for w in W.WEIGHTS)
     page = TEMPLATE.replace("/*FACES*/", faces).replace("/*DATA*/", json.dumps(data, ensure_ascii=False))
     open(os.path.join(out, "index.html"), "w", encoding="utf8").write(page)
     print(os.path.join(out, "index.html"), len(page) // 1024, "KB;", len(clusters), "clusters")
@@ -65,7 +69,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   /* layout: sticky control bar, a phone-width reading column first, reference charts below */
   --paper:#f4f6f5; --surface:#ffffff; --ink:#151a1e; --muted:#5d6871; --line:#d9dfe1; --accent:#1c5d78; --accent-ink:#ffffff;
   --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --heb:"Ashrei","Neimot","Shalva",serif; --size:22px; --lh:1.95;
+  --heb:"Ashrei","Neimot","Shalva",serif; --size:22px; --lh:1.95; --wt:400;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#0f1316; --surface:#171c20; --ink:#e7eaec; --muted:#98a3ab; --line:#2a3238; --accent:#7cc0dc; --accent-ink:#0f1316; color-scheme:dark}}
@@ -79,7 +83,10 @@ header{padding:28px 0 8px}
 h1{font:650 26px/1.2 var(--ui);margin:0 0 6px;text-wrap:balance}
 h2{font:650 18px/1.3 var(--ui);margin:44px 0 4px;text-wrap:balance}
 p.lead,p.note{color:var(--muted);margin:0 0 14px;max-width:65ch}
-.heb{font-family:var(--heb);direction:rtl;unicode-bidi:isolate}
+.heb{font-family:var(--heb);font-weight:var(--wt);direction:rtl;unicode-bidi:isolate}
+.wf .row{display:flex;align-items:baseline;gap:16px;border-top:1px solid var(--line);padding:4px 0}
+.wf small{width:120px;flex:none;color:var(--muted);font-size:12px}
+.wf .row div{font-family:var(--heb);direction:rtl;font-size:32px;line-height:1.9}
 .bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 .seg button{font:600 14px var(--ui);padding:8px 14px;border:0;background:none;color:var(--ink);cursor:pointer}
@@ -93,7 +100,7 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .reader{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
 @media (max-width:820px){.reader{grid-template-columns:minmax(0,1fr)}}
 .phone{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 20px;min-width:0}
-.phone h3{font-family:var(--heb);direction:rtl;text-align:center;font-weight:400;font-size:calc(var(--size)*1.1);margin:4px 0 6px;color:var(--muted)}
+.phone h3{font-family:var(--heb);direction:rtl;text-align:center;font-weight:var(--wt);font-size:calc(var(--size)*1.1);margin:4px 0 6px;color:var(--muted)}
 .pasuk{font-size:var(--size);line-height:var(--lh);text-align:justify;margin:0 0 18px}
 .pasuk .n{font-size:.6em;color:var(--muted);margin-inline-end:.15em}
 .side{min-width:0;display:grid;gap:18px}
@@ -103,12 +110,12 @@ input[type=range]{width:120px;accent-color:var(--accent)}
 .abc{font-size:44px;line-height:1.6;word-spacing:.12em}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 table{border-collapse:collapse}
-table.grid td{font-family:var(--heb);font-size:34px;line-height:1.9;padding:0 12px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
+table.grid td{font-family:var(--heb);font-weight:var(--wt);font-size:34px;line-height:1.9;padding:0 12px;text-align:center;border-top:1px solid var(--line);white-space:nowrap}
 table.grid th{font:600 11px var(--ui);color:var(--muted);padding:8px 8px;white-space:nowrap;text-align:center}
 table.grid td.lab{font:600 12px var(--ui);color:var(--muted);text-align:left;padding:0 12px}
 .special{font-size:40px;line-height:2.1}
 .cl{display:flex;flex-wrap:wrap;gap:0;direction:rtl;max-height:520px;overflow-y:auto;padding:8px}
-.cl span{font-family:var(--heb);font-size:30px;line-height:2;min-width:46px;text-align:center;padding:0 5px}
+.cl span{font-family:var(--heb);font-weight:var(--wt);font-size:30px;line-height:2;min-width:46px;text-align:center;padding:0 5px}
 .cl span.sep{font:600 12px var(--ui);color:var(--accent);min-width:0;flex-basis:100%;text-align:right;padding:8px 6px 0;line-height:1.4}
 footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:65ch}
 </style>
@@ -117,11 +124,12 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:65ch}
 <div class="wrap">
 <header>
   <h1>Three fonts for reading Tehillim on a screen</h1>
-  <p class="lead">Ashrei, Neimot and Shalva are original Hebrew typefaces with full nikud and taamim. Pick a font and a size, then read. Everything on this page follows your choice.</p>
+  <p class="lead">Ashrei, Neimot and Shalva are original Hebrew typefaces with full nikud and taamim. Each comes in eight weights. Pick a font, a weight and a size, then read. Everything on this page follows your choice.</p>
 </header>
 <div class="bar">
   <div class="seg" id="fontseg" role="group" aria-label="Font"></div>
   <label class="ctl" for="size">Size <input id="size" type="range" min="14" max="34" value="22"><span id="sizev">22px</span></label>
+  <label class="ctl" for="wt">Weight <input id="wt" type="range" min="200" max="900" step="100" value="400"><span id="wtv">Regular</span></label>
   <label class="ctl" for="lh">Line spacing <input id="lh" type="range" min="150" max="240" value="195"></label>
   <div class="seg" role="group" aria-label="Cantillation marks"><button id="t1" aria-pressed="true">With taamim</button><button id="t0" aria-pressed="false">Nikud only</button></div>
 </div>
@@ -133,6 +141,10 @@ footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:65ch}
     <div>
       <h2 style="margin-top:0">The three side by side</h2>
       <div class="trio" id="trio"></div>
+    </div>
+    <div>
+      <h2 style="margin-top:0">All eight weights</h2>
+      <div class="wf" id="wf"></div>
     </div>
     <div>
       <h2 style="margin-top:0">Alef-beis</h2>
@@ -190,9 +202,13 @@ function renderPhone(){
     p.appendChild(d);
   }
 }
+function renderWeights(){
+  const t=$('wf'); t.textContent=''; const line=T(D.pereks['121'][0]);
+  D.weights.forEach(w=>{ const r=el('div','row'); r.appendChild(el('small',null,w[0]+' '+w[1])); const d=el('div',null,line); d.style.fontWeight=w[0]; r.appendChild(d); t.appendChild(r); });
+}
 function renderTrio(){
   const t=$('trio'); t.textContent=''; const line=T(D.pereks['23'][0]+' '+D.pereks['23'][1]);
-  D.fonts.forEach(f=>{ const r=el('div','row'); r.appendChild(el('small',null,f[1]+' · '+f[2])); const d=el('div',null,line); d.style.fontFamily='"'+f[1]+'"'; r.appendChild(d); t.appendChild(r); });
+  D.fonts.forEach(f=>{ const r=el('div','row'); r.appendChild(el('small',null,f[1]+' · '+f[2])); const d=el('div',null,line); d.style.fontFamily='"'+f[1]+'"'; d.style.fontWeight='var(--wt)'; r.appendChild(d); t.appendChild(r); });
 }
 function renderStatic(){
   $('abc').textContent=D.letters.join(' ');
@@ -211,9 +227,10 @@ function renderStatic(){
 }
 function apply(){
   document.documentElement.style.setProperty('--heb','"'+D.fonts[font][1]+'",serif');
-  renderFontBar(); renderPhone(); renderTrio();
+  renderFontBar(); renderPhone(); renderTrio(); renderWeights();
   $('t1').setAttribute('aria-pressed',taamim); $('t0').setAttribute('aria-pressed',!taamim);
 }
+$('wt').oninput=e=>{document.documentElement.style.setProperty('--wt',e.target.value); $('wtv').textContent=D.weights.find(w=>w[0]==e.target.value)[1]};
 $('size').oninput=e=>{document.documentElement.style.setProperty('--size',e.target.value+'px'); $('sizev').textContent=e.target.value+'px'};
 $('lh').oninput=e=>document.documentElement.style.setProperty('--lh',e.target.value/100);
 $('t1').onclick=()=>{taamim=true;apply()}; $('t0').onclick=()=>{taamim=false;apply()};

@@ -22,6 +22,8 @@ INFO_DEFAULTS = dict(
 
 
 def load_module(font_id):
+    from .weight import split_id
+    font_id = split_id(font_id)[0]
     path = os.path.join(ROOT, "fonts", font_id, "design.py")
     if ROOT not in sys.path:
         sys.path.insert(0, ROOT)
@@ -117,6 +119,10 @@ def load(font_id, with_marks=True):
         if n in designed:
             glyphs[n] = designed[n]
             kinds[n] = "punct"
+
+    # weight (ids like "ashrei-700")
+    from . import weight as WT
+    WT.apply(info, style, glyphs, kinds, WT.split_id(font_id)[1])
 
     # specials
     sp = info["space"]

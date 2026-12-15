@@ -1,0 +1,57 @@
+{
+ "font": "shalva-300",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -320.85520935058594,
+    979.9788665771484
+   ],
+   "examples": []
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -437.60247802734375,
+    979.8714599609375
+   ],
+   "examples": []
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 8,
+   "touching": 0,
+   "by_category": {
+    "neigh": 8
+   },
+   "top_pairs": [
+    [
+     "neigh:dagesh/lamed",
+     8
+    ]
+   ],
+   "y_extent": [
+    -320.85520935058594,
+    979.9788665771484
+   ],
+   "examples": [
+    "כָּאַיָּל֑וֹת",
+    "אַיָּלוֹת֮",
+    "כְּאַיָּ֗ל",
+    "וַיָּלִֽינוּ׃",
+    "וַֽ֝יִּלְמְד֗וּ",
+    "וַיִּלְחָצ֥וּם",
+    "וַיִּֽלָּחֲמ֥וּנִי",
+    "וַיִּלְבַּ֥שׁ"
+   ]
+  }
+ }
+}

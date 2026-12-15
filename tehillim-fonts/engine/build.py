@@ -7,6 +7,7 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.ttLib import TTFont
 from . import design as D
 from . import charset as C
+from . import weight as W
 
 ROOT = D.ROOT
 
@@ -42,17 +43,23 @@ def build(font_id, out_dir=None, quiet=False):
     asc, desc = info["ascender"], info["descender"]
     fb.setupHorizontalHeader(ascent=asc, descent=desc, lineGap=0)
     fam, sty = info["family"], info["style"]
-    fb.setupNameTable({"familyName": fam, "styleName": sty,
-                       "uniqueFontIdentifier": f"{fam}-{sty}-{info['version']}",
-                       "fullName": f"{fam} {sty}" if sty != "Regular" else fam,
-                       "psName": f"{fam.replace(' ', '')}-{sty}",
-                       "version": f"Version {info['version']}"})
+    ribbi = sty in ("Regular", "Bold")
+    names = {"familyName": fam if ribbi else f"{fam} {sty}", "styleName": sty if ribbi else "Regular",
+             "uniqueFontIdentifier": f"{fam}-{sty}-{info['version']}",
+             "fullName": f"{fam} {sty}" if sty != "Regular" else fam,
+             "psName": f"{fam.replace(' ', '')}-{sty}",
+             "version": f"Version {info['version']}"}
+    if not ribbi:
+        names.update(typographicFamily=fam, typographicSubfamily=sty)
+    fb.setupNameTable(names)
     fb.setupOS2(sTypoAscender=asc, sTypoDescender=desc, sTypoLineGap=0,
                 usWinAscent=max(asc, int(ymax)), usWinDescent=max(-desc, int(-ymin)),
-                version=4, fsSelection=0x40 | 0x80, achVendID="THLM",
+                version=4, fsSelection=(0x20 if sty == "Bold" else 0x40 if sty == "Regular" else 0) | 0x80, achVendID="THLM",
                 sxHeight=info["kav"], sCapHeight=info["kav"],
                 ulUnicodeRange1=(1 << 11) | 1, ulCodePageRange1=(1 << 5) | 1,
                 usWeightClass=info.get("weight", 400))
+    if sty == "Bold":
+        fb.font["head"].macStyle = 1
     fb.setupPost(underlinePosition=-desc // -6, underlineThickness=50)
 
     from . import features as F
@@ -79,7 +86,7 @@ def build_if_stale(font_id):
     """rebuild only when the design / engine sources are newer than the compiled font"""
     import glob
     ttf = os.path.join(ROOT, "dist", f"{font_id}.ttf")
-    srcs = glob.glob(os.path.join(ROOT, "engine", "*.py")) + [os.path.join(ROOT, "fonts", font_id, "design.py")]
+    srcs = glob.glob(os.path.join(ROOT, "engine", "*.py")) + [os.path.join(ROOT, "fonts", W.split_id(font_id)[0], "design.py")]
     if os.path.exists(ttf) and os.path.getmtime(ttf) >= max(os.path.getmtime(s) for s in srcs):
         return ttf
     return build(font_id, quiet=True)
