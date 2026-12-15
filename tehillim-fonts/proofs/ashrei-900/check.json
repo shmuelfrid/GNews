@@ -1,0 +1,183 @@
+{
+ "font": "ashrei-900",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 3,
+   "touching": 0,
+   "by_category": {
+    "marks": 2,
+    "own": 1
+   },
+   "top_pairs": [
+    [
+     "marks:qamats/dagesh",
+     1
+    ],
+    [
+     "own:upperdot/lamed",
+     1
+    ],
+    [
+     "marks:revia/sindot",
+     1
+    ]
+   ],
+   "y_extent": [
+    -404.8524169921875,
+    1047.2042083740234
+   ],
+   "examples": [
+    "ךָּ",
+    "לֵׅ֗ׄ",
+    "שִׂ֝֗"
+   ]
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 33,
+   "touching": 8,
+   "by_category": {
+    "marks": 33
+   },
+   "top_pairs": [
+    [
+     "marks:qamats/dagesh",
+     21
+    ],
+    [
+     "marks:dehi/hatafsegol",
+     2
+    ],
+    [
+     "marks:sheva/dagesh",
+     1
+    ],
+    [
+     "marks:hiriq/dagesh",
+     1
+    ],
+    [
+     "marks:patah/dagesh",
+     1
+    ],
+    [
+     "marks:qamatsqatan/dagesh",
+     1
+    ],
+    [
+     "marks:revia/rafe",
+     1
+    ],
+    [
+     "marks:yetiv/hatafsegol",
+     1
+    ],
+    [
+     "marks:dehi/hatafpatah",
+     1
+    ],
+    [
+     "marks:dehi/hatafqamats",
+     1
+    ],
+    [
+     "marks:yetiv/qubuts",
+     1
+    ],
+    [
+     "marks:dehi/qubuts",
+     1
+    ]
+   ],
+   "y_extent": [
+    -490.6999969482422,
+    1029.874984741211
+   ],
+   "examples": [
+    "ךְּ",
+    "ךִּ",
+    "ךַּ",
+    "ךָּ",
+    "ךׇּ",
+    "ךָּׄ",
+    "ךָּ֒",
+    "ךָּ֓",
+    "ךָּ֔",
+    "ךָּ֕",
+    "ךָּ֗",
+    "ךָּ֘",
+    "ךָּ֙",
+    "ךָּ֜",
+    "ךָּ֝",
+    "ךָּ֞",
+    "ךָּ֟",
+    "ךָּ֠",
+    "ךָּ֡",
+    "ךָּ֨",
+    "ךָּ֩",
+    "ךָּ֫",
+    "ךָּ֬",
+    "ךָּ֮",
+    "ךָּ֯",
+    "לֿ֗",
+    "ץֱ֚",
+    "ץֱ֭",
+    "ץֲ֭",
+    "ץֳ֭",
+    "ץֻ֚",
+    "ץֻ֭",
+    "קֱ֭"
+   ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 20,
+   "touching": 0,
+   "by_category": {
+    "marks": 19,
+    "own": 1
+   },
+   "top_pairs": [
+    [
+     "marks:qamats/dagesh",
+     18
+    ],
+    [
+     "own:upperdot/lamed",
+     1
+    ],
+    [
+     "marks:revia/sindot",
+     1
+    ]
+   ],
+   "y_extent": [
+    -404.8524169921875,
+    1047.2042083740234
+   ],
+   "examples": [
+    "תְּסֽוֹבְבֶ֑ךָּ",
+    "יִסְעָדֶֽךָּ׃",
+    "אֲהַלְלֶֽךָּ׃",
+    "לׅׄוּׅׄלֵׅ֗ׄאׅׄ",
+    "אוֹדֶֽךָּ׃",
+    "אֲֽשַׁ֫חֲרֶ֥ךָּ",
+    "מִמֶּֽךָּ׃",
+    "תּוֹדֶ֑ךָּ",
+    "מִמֶּ֑ךָּ",
+    "וָאֲחַ֫לְּצֶ֥ךָּ",
+    "אֶקְרָאֶ֗ךָּ",
+    "תְקַדְּמֶֽךָּ׃",
+    "שִׂ֝֗יחוּ",
+    "וְאוֹדֶ֑ךָּ",
+    "אֲרוֹמְמֶֽךָּ׃",
+    "וּֽתְהַלְלֶ֑ךָּ",
+    "אֲזַמְּרֶֽךָּ׃",
+    "הִנֶּֽךָּ׃",
+    "מִ֫מֶּ֥ךָּ",
+    "אֲבָרְכֶ֑ךָּ"
+   ]
+  }
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "font": "neimot-900",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -335.4875030517578,
+    990.9259643554688
+   ],
+   "examples": []
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -530.4875030517578,
+    1049.02783203125
+   ],
+   "examples": []
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -335.4875030517578,
+    990.9259643554688
+   ],
+   "examples": []
+  }
+ }
+}

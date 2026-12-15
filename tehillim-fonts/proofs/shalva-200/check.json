@@ -1,0 +1,41 @@
+{
+ "font": "shalva-200",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -318.29022216796875,
+    972.4138793945312
+   ],
+   "examples": []
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -425.0372619628906,
+    960.1033020019531
+   ],
+   "examples": []
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -318.29022216796875,
+    972.4138793945312
+   ],
+   "examples": []
+  }
+ }
+}

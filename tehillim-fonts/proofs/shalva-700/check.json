@@ -1,0 +1,84 @@
+{
+ "font": "shalva-700",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -329.36021423339844,
+    1005.4838714599609
+   ],
+   "examples": []
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 6,
+   "touching": 6,
+   "by_category": {
+    "marks": 6
+   },
+   "top_pairs": [
+    [
+     "marks:revia/rafe",
+     1
+    ],
+    [
+     "marks:yetiv/hatafsegol",
+     1
+    ],
+    [
+     "marks:dehi/hatafpatah",
+     1
+    ],
+    [
+     "marks:dehi/hatafqamats",
+     1
+    ],
+    [
+     "marks:yetiv/qubuts",
+     1
+    ],
+    [
+     "marks:dehi/qubuts",
+     1
+    ]
+   ],
+   "y_extent": [
+    -466.1082305908203,
+    1008.37646484375
+   ],
+   "examples": [
+    "לֿ֗",
+    "ץֱ֚",
+    "ץֲ֭",
+    "ץֳ֭",
+    "ץֻ֚",
+    "ץֻ֭"
+   ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 1,
+   "touching": 0,
+   "by_category": {
+    "neigh": 1
+   },
+   "top_pairs": [
+    [
+     "neigh:ole/lamed",
+     1
+    ]
+   ],
+   "y_extent": [
+    -329.36021423339844,
+    1005.4838714599609
+   ],
+   "examples": [
+    "לְֽיֹ֫דְעָ֥י"
+   ]
+  }
+ }
+}

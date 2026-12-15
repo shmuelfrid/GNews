@@ -1,0 +1,104 @@
+{
+ "font": "shalva-800",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 1,
+   "touching": 0,
+   "by_category": {
+    "own": 1
+   },
+   "top_pairs": [
+    [
+     "own:upperdot/lamed",
+     1
+    ]
+   ],
+   "y_extent": [
+    -331.52020263671875,
+    1011.6438751220703
+   ],
+   "examples": [
+    "לֵׅ֗ׄ"
+   ]
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 7,
+   "touching": 7,
+   "by_category": {
+    "marks": 7
+   },
+   "top_pairs": [
+    [
+     "marks:revia/rafe",
+     1
+    ],
+    [
+     "marks:yetiv/hatafsegol",
+     1
+    ],
+    [
+     "marks:dehi/hatafsegol",
+     1
+    ],
+    [
+     "marks:dehi/hatafpatah",
+     1
+    ],
+    [
+     "marks:dehi/hatafqamats",
+     1
+    ],
+    [
+     "marks:yetiv/qubuts",
+     1
+    ],
+    [
+     "marks:dehi/qubuts",
+     1
+    ]
+   ],
+   "y_extent": [
+    -438.26841735839844,
+    1010.5364685058594
+   ],
+   "examples": [
+    "לֿ֗",
+    "ץֱ֚",
+    "ץֱ֭",
+    "ץֲ֭",
+    "ץֳ֭",
+    "ץֻ֚",
+    "ץֻ֭"
+   ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 2,
+   "touching": 0,
+   "by_category": {
+    "own": 1,
+    "neigh": 1
+   },
+   "top_pairs": [
+    [
+     "own:upperdot/lamed",
+     1
+    ],
+    [
+     "neigh:ole/lamed",
+     1
+    ]
+   ],
+   "y_extent": [
+    -331.52020263671875,
+    1011.6438751220703
+   ],
+   "examples": [
+    "לׅׄוּׅׄלֵׅ֗ׄאׅׄ",
+    "לְֽיֹ֫דְעָ֥י"
+   ]
+  }
+ }
+}

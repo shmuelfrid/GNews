@@ -1,0 +1,65 @@
+{
+ "font": "ashrei-700",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -400.69439697265625,
+    1034.0462036132812
+   ],
+   "examples": []
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 4,
+   "touching": 4,
+   "by_category": {
+    "marks": 4
+   },
+   "top_pairs": [
+    [
+     "marks:yetiv/hatafsegol",
+     1
+    ],
+    [
+     "marks:dehi/hatafsegol",
+     1
+    ],
+    [
+     "marks:yetiv/qubuts",
+     1
+    ],
+    [
+     "marks:dehi/qubuts",
+     1
+    ]
+   ],
+   "y_extent": [
+    -435.7572326660156,
+    1015.7169799804688
+   ],
+   "examples": [
+    "ץֱ֚",
+    "ץֱ֭",
+    "ץֻ֚",
+    "ץֻ֭"
+   ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -400.69439697265625,
+    1034.0462036132812
+   ],
+   "examples": []
+  }
+ }
+}
