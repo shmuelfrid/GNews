@@ -13,10 +13,10 @@ System
 from engine.draw import *
 from engine.draw import _as_path
 
-INFO = dict(family="Neimot", kav=584, ascender=1020, descender=-480, space=262,
+INFO = dict(family="Neimot", kav=584, ascender=1020, descender=-480, space=246,
             below_y=-80, mark_gap=45, furtive_shift=0.3)
-MARK_STYLE = dict(dot=41, dot_kind="round", bar=47, bar_round=0.5, vowel_w=204,
-                  taam=46, taam_scale=1.14, taam_contrast=0.0, taam_cap="round", taam_join="round")
+MARK_STYLE = dict(dot=41, dot_kind="round", bar=58, bar_round=0.5, vowel_w=204, stem=56, stem_len=102, meteg_w=52, meteg_h=176,
+                  taam=56, taam_scale=1.12, taam_contrast=0.0, taam_cap="round", taam_join="round")
 
 # Everything below is drawn on a 560-high design grid and scaled by SC at the end of build():
 # the letters grow relative to the (absolute-sized) nikud and taamim.
@@ -182,7 +182,7 @@ def build():
 
     # ---- Hebrew punctuation
     g["maqaf"] = G([S([(0, K - 34), (230, K - 34)], pen=Pen(V, 66))], 46, 46)
-    g["paseq"] = G([S([(0, -10), (0, K + 20)], pen=Pen(50))], 104, 104, soft=10)
+    g["paseq"] = G([S([(0, -105), (0, K + 85)], pen=Pen(40))], 140, 140, soft=10)
     g["sofpasuq"] = G(dot(0, 96, 50, "diamond") | dot(0, 400, 50, "diamond"), 74, 66, soft=0)
     nun = g["nun"].shape
     b = nun.bounds

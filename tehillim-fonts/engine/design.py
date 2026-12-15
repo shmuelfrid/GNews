@@ -92,8 +92,11 @@ def load(font_id, with_marks=True):
             b = g.bounds
             anchors["holam"] = (int((b[0] + b[2]) / 2), info["dots_y"])
             anchors["holamhaser"] = (int(b[0] - 10), info["dots_y"])
-        if "holam" in g.anchors and "holamhaser" not in g.anchors and n != "vav":
-            anchors["holamhaser"] = g.anchors["holam"]
+        if "holam" in g.anchors and "holamhaser" not in g.anchors:
+            if n == "vav":
+                anchors["holamhaser"] = (int(g.bounds[0] - 10), info["dots_y"])
+            else:
+                anchors["holamhaser"] = g.anchors["holam"]
         anchors.update(g.anchors)
         glyphs[n] = Glyph(g.shape, g.adv, anchors)
         kinds[n] = "base"

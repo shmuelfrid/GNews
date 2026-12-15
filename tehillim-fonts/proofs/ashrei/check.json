@@ -8,22 +8,31 @@
    "by_category": {},
    "top_pairs": [],
    "y_extent": [
-    -317.5738220214844,
-    945.7687072753906
+    -355.40240478515625,
+    1018.7542114257812
    ],
    "examples": []
   },
   "synthetic": {
    "tested": 6890,
-   "failing": 0,
-   "touching": 0,
-   "by_category": {},
-   "top_pairs": [],
+   "failing": 1,
+   "touching": 1,
+   "by_category": {
+    "marks": 1
+   },
+   "top_pairs": [
+    [
+     "marks:yetiv/hatafsegol",
+     1
+    ]
+   ],
    "y_extent": [
-    -416.43096923828125,
+    -470.4652099609375,
     1000.4249877929688
    ],
-   "examples": []
+   "examples": [
+    "ץֱ֚"
+   ]
   },
   "words": {
    "tested": 12360,
@@ -32,8 +41,8 @@
    "by_category": {},
    "top_pairs": [],
    "y_extent": [
-    -317.5738220214844,
-    945.7687072753906
+    -355.40240478515625,
+    1018.7542114257812
    ],
    "examples": []
   }

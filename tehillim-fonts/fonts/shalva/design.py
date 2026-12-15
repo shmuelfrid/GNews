@@ -17,10 +17,11 @@ System
 import math
 from engine.draw import *
 
-INFO = dict(family="Shalva", kav=565, ascender=1050, descender=-530, space=255,
+INFO = dict(family="Shalva", kav=565, ascender=1010, descender=-460, space=255,
             below_y=-74, mark_gap=50)
-MARK_STYLE = dict(dot=46, dot_kind="diamond", bar=60, bar_round=0.42, vowel_w=216, stem=54, meteg_w=52,
-                  dagesh=41, taam=54, taam_contrast=0.36, taam_angle=-24, rafe_h=40, revia=50)
+MARK_STYLE = dict(dot=46, dot_kind="diamond", bar=60, bar_round=0.42, vowel_w=216, stem=54, stem_len=104, meteg_w=46, meteg_h=186,
+                  dagesh=41, taam=58, taam_scale=1.34, taam_contrast=0.22, taam_angle=-24, rafe_h=40,
+                  gap_x=40, hataf_gap=46)
 
 K = 565
 NX, NY, NA = 52.0, 114.0, -25.0
@@ -248,7 +249,7 @@ def letters(g):
     # ---- vav
     s = S(roof(-8, 56, run=42) + f"Q 106 {TS} 106 {T - 54}" + bow(106, T - 54, F))
     s = W(stand(s, 106, T - 54, sh=True), -8)
-    g["vav"] = G(s, SO + 14, SF + 2, dagesh=(-30, 300), holam=(55, K + 60))
+    g["vav"] = G(s, SO + 14, SF + 2, dagesh=(-30, 300), holam=(100, K + 60), holamhaser=(10, K + 60))
 
     # ---- zayin
     s = E(W(S(f"M -8 {T + ENT} Q 60 {T - 8} 216 {T + 4}"), -8, T + ENT), 216, T + 4)
@@ -274,7 +275,7 @@ def letters(g):
     # ---- final kaf
     s = W(S(roof(0, 225) + f"Q 358 {TS} 358 {T - 130}" + tail(358, 200)), 0)
     s = waist(s, 358, T - 162, 24, 0, 7, 4)
-    g["finalkaf"] = G(s, SO, SF, dagesh=(175, 300), below=(160, 215))
+    g["finalkaf"] = G(s, SO, SF, dagesh=(175, 348), below=(160, 215))
 
     # ---- kaf
     s = S(roof(28, 170) + f"C 330 {TS + 2} 410 430 410 {K / 2 + 6} C 410 140 330 {B} 195 {B} L 20 {B + 3}")
@@ -302,7 +303,7 @@ def letters(g):
     # ---- final nun
     s = W(S(roof(-8, 56, run=42) + f"Q 106 {TS} 106 {T - 54}" + tail(106, 220, sw=22)), -8)
     s = waist(s, 106, T - 86, 24, 0, 7, 4)
-    g["finalnun"] = G(s, SO + 14, SF + 2, dagesh=(-30, 300), below=(-68, by))
+    g["finalnun"] = G(s, SO + 14, SF + 2, dagesh=(-30, 300), below=(-56, by))
 
     # ---- nun
     s = S(roof(38, 156, run=52) + f"Q 214 {TS} 214 {T - 58}" + f"L 211 {B + 56} Q 211 {B} 160 {B} L -6 {B + 3}")
@@ -318,7 +319,7 @@ def letters(g):
     s = W(S(f"M 282 {T + 14} Q 342 {T + 8} 342 {T - 60} L 342 290 C 342 150 250 70 44 {B - 2}"), 282, T + 14)
     s = W(s, 44, B - 2)
     s = s | W(S(f"M 38 {T + 14} Q 100 {T + 8} 102 {T - 58} Q 110 300 208 166", PL), 38, T + 14)
-    g["ayin"] = G(s, SO, SF - 6, dagesh=(221, 405), belowR=(378, by))
+    g["ayin"] = G(s, SO, SF - 6, dagesh=(221, 405), belowR=(402, by))
 
     # ---- final pe
     s = S(f"M 62 336 L 62 {T - 62} Q 62 {T - 2} 124 {T - 2} L 250 {TS} Q 388 {TS} 388 {T - 130}" + tail(388, 200))
@@ -346,7 +347,7 @@ def letters(g):
     # ---- qof
     s = W(S(roof(15, 235) + f"C 350 {TS} 406 450 406 356 C 406 246 340 160 246 122"), 15)
     s = s | N(waist(S(f"M 74 330" + tail(74, 200, sw=20)), 74, 296, 24, 0, 5, 3), 74, 352)
-    g["qof"] = G(s, SO + 4, SR, dagesh=(230, 315), below=(316, by))
+    g["qof"] = G(s, SO + 4, SR, dagesh=(230, 315), below=(296, by))
 
     # ---- resh
     s = S(roof(0, 190) + f"Q 340 {TS} 340 {T - RR}" + bow(340, T - RR, F))
@@ -369,7 +370,7 @@ def letters(g):
     # ---- Hebrew punctuation
     mq = S(f"M 0 {T + 8} Q 70 {T - 10} 172 {T}", Pen(NX, NY * 0.66, NA))
     g["maqaf"] = G(cut(cut(mq, 0, T + 4), 172, T, ang=LEAN + 180), 40, 40)
-    g["paseq"] = G(S(f"M 0 -10 L 0 {K + 10}", Pen(52, 80, NA)), 82, 82, soft=False)
+    g["paseq"] = G(S(f"M 0 -105 L 0 {K + 85}", Pen(38, 60, NA)), 130, 130, soft=False)
     dm = dot(0, 0, 54, "diamond").rotate(-8)
     g["sofpasuq"] = G(dm.move(0, 105) | dm.move(0, 450), 62, 52, soft=False)
     tick = S(f"M 60 {K + 30} Q 40 {K - 60} 0 {K - 120}", Pen(62, 80, NA))
@@ -488,7 +489,7 @@ def punct(g):
     g["quotedblleft"] = Pn(c6 | c6.move(158, 0), 50, 50)
     g["quotedblbase"] = Pn(comma | comma.move(158, 0), 50, 50)
     # sheqel
-    sp = Pen(66, 88, NA)
+    sp = Pen(56, 100, NA)
     sx, sy = _ext(sp)
     st, sb = DH - sy, sy
     sh = stroke(f"M 40 {sb} L 40 {st - 70} Q 40 {st} 110 {st} L 250 {st} Q 320 {st} 320 {st - 70} L 320 200", sp)

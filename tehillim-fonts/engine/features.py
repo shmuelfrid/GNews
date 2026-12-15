@@ -80,7 +80,8 @@ def _candidates(kind, limit_x=None):
         return [(0, 0)]
     c = [(dx, dy) for dx in xs for dy in ys]
     left_first = kind in ("holam", "holamhaser")
-    c.sort(key=lambda t: abs(t[0]) + 1.6 * abs(t[1]) + (0.01 if (t[0] < 0) != left_first else 0))
+    wy = 2.4 if kind == "above" else 1.6
+    c.sort(key=lambda t: abs(t[0]) + wy * abs(t[1]) + (0.01 if (t[0] < 0) != left_first else 0))
     return c
 
 
@@ -142,7 +143,10 @@ class Model:
 
     def anchor(self, base, mark):
         a = self.glyphs[base].anchors
-        return a.get(self.kind[mark], a["above"])
+        p = a.get(self.kind[mark], a["above"])
+        if mark == "gereshmuqdam":   # prepositive: the centre_above lookup moves it right by the same amount
+            p = (p[0] + int(self.info.get("muqdam_shift", 70)), p[1])
+        return p
 
     # -- solvers
     def _fit(self, movers, pos, kind, obstacles, xrange=None):
@@ -165,6 +169,25 @@ class Model:
                 if d:
                     self.adj[(b, m)] = d
 
+    def solve_muqdam(self):
+        self.muqadj = {}
+        g = "gereshmuqdam"
+        if g not in self.glyphs:
+            return
+        for b in self.fit_bases:
+            bg = self.geo[b]
+            if bg.empty:
+                continue
+            obst = [(bg.path, bg.b, 0, 0)]
+            ax, ay = self.glyphs[b].anchors["above"]
+            a1 = self.adj.get((b, g), (0, 0))
+            for m2 in self.above:
+                o2 = self.off(g, m2) - 30
+                sx = int(round(-o2 * 0.6))
+                d = self._fit([(self.mgeo[g], 0, 0), (self.mgeo[m2], o2, 0)], (ax + sx, ay), "above", obst,
+                              (bg.b[0] - 40, bg.b[2] + 120)) or (0, 0)
+                self.muqadj[(b, m2)] = (int(sx + d[0] - a1[0]), int(d[1] - a1[1]))
+
     def pos1(self, b, m):
         ax, ay = self.anchor(b, m)
         dx, dy = self.adj.get((b, m), (0, 0))
@@ -174,8 +197,12 @@ class Model:
         """x offset of m2 relative to m1 when m2 sits to the left of m1 (mkmk chain)"""
         return self.mgeo[m1].b[0] - self.gap - self.mgeo[m2].b[2]
 
+    def raised(self, b):
+        return self.glyphs[b].anchors["below"][1] - self.info["below_y"] > 100
+
     def solve_below_pairs(self):
         self.tripadj = {}
+        self.dropadj = {}    # (base, m1, m2) -> (dx, dy) for m2 on raised-anchor bases
         taam_below = [m for m in self.below if not (0x05B0 <= dict((n, c) for n, c, _ in C.MARKS)[m] <= 0x05C7)]
         for b in self.fit_bases:
             bg = self.geo[b]
@@ -186,6 +213,14 @@ class Model:
                 x1, y1 = self.pos1(b, m1)
                 for m2 in self.below:
                     o2 = self.off(m1, m2)
+                    if self.raised(b) and m2 in taam_below + ["meteg"] and m1 not in taam_below + ["meteg"]:
+                        # vowel stays inside the letter; the accent hangs at normal depth under it
+                        self.pairadj[(b, m1, m2)] = (-self.pair_shift(m2), 0)
+                        ax = self.glyphs[b].anchors["below"][0]
+                        tgt = (ax, self.info["below_y"])
+                        n = self._fit([(self.mgeo[m2], 0, 0)], tgt, "below", obst) or (0, 0)
+                        self.dropadj[(b, m1, m2)] = (int(tgt[0] + n[0] - (x1 + o2)), int(tgt[1] + n[1] - y1))
+                        continue
                     d = self._fit([(self.mgeo[m1], 0, 0), (self.mgeo[m2], o2, 0)],
                                   (x1 + self.pair_shift(m2), y1), "below", obst)
                     if d:
@@ -239,7 +274,7 @@ class Model:
                                                   for f, (x, y) in fp.items()]
                 for m in movers:
                     k = self.kind[m]
-                    xr = (bg.b[0] - 50, bg.b[2] + 50) if k == "above" else None
+                    xr = (bg.b[0] - 75, bg.b[2] + 75) if k == "above" else None
                     d = self._fit([(self.mgeo[m], 0, 0)], self.pos1(b, m), k, obst, xr)
                     if d:
                         self.topadj[(b, fixed, m)] = d
@@ -260,9 +295,19 @@ class Model:
                     d = self._fit([(self.mgeo[r], 0, 0)], self.pos1(b, r), "belowR", obst)
                     if d:
                         self.radj[(b, (m1,), r)] = d
+                if "meteg" in self.glyphs and m1 != "meteg" and not self.raised(b):
+                    m2 = "meteg"
+                    pa = self.pairadj.get((b, m1, m2), (0, 0))
+                    xg, yg = x1 + self.pair_shift(m2) + pa[0], y1 + pa[1]
+                    obst2 = [(bg.path, bg.b, 0, 0), (self.mgeo_tight[m1].ipath, self.mgeo_tight[m1].ib, xg, yg),
+                             (self.mgeo_tight[m2].ipath, self.mgeo_tight[m2].ib, xg + self.off(m1, m2), yg)]
+                    for r in movers:
+                        d = self._fit([(self.mgeo[r], 0, 0)], self.pos1(b, r), "belowR", obst2)
+                        self.radj[(b, (m1, m2), r)] = d or (0, 0)
 
     def solve(self):
         self.solve_single()
+        self.solve_muqdam()
         self.solve_below_pairs()
         self.solve_below_right()
         self.solve_top()
@@ -395,6 +440,13 @@ def make_fea(info, glyphs, kinds, style):
                 b(f"    pos {base} {_cls(m1s)}' lookup {adj(*tot)} {m2} {m3};")
         for (base, m2, tot), v in spec.items():
             b(f"    pos {base} {_cls(v[0])}' lookup {adj(*tot)} {m2};")
+        if name == "centre_above" and "gereshmuqdam" in members:
+            # revia mugrash etc.: geresh muqdam stands before (right of) the second accent, fitted per letter
+            sp = defaultdict(list)
+            for (base, m2), d in M.muqadj.items():
+                sp[(d, m2)].append(base)
+            for (d, m2), bs in sp.items():
+                b(f"    pos {_cls(bs)} gereshmuqdam' lookup {adj(*d)} {m2};")
         # triples then pairs
         for s2, g2 in groups.items():
             for s3, g3 in groups.items():
@@ -402,6 +454,8 @@ def make_fea(info, glyphs, kinds, style):
                 b(f"    pos @NONMARK {cls}' lookup {adj(tot, 0)} {_cls(g2)} {_cls(g3)};")
         for s2, g2 in groups.items():
             b(f"    pos @NONMARK {cls}' lookup {adj(s2, 0)} {_cls(g2)};")
+        if name == "centre_above" and "gereshmuqdam" in members:
+            b(f"    pos @NONMARK gereshmuqdam' lookup {adj(int(info.get('muqdam_shift', 70)), 0)};")
         b(f"  }} {name};")
 
     if M.below:
@@ -421,14 +475,15 @@ def make_fea(info, glyphs, kinds, style):
         gshift = defaultdict(list)
         for m in M.below:
             gshift[M.pair_shift(m)].append(m)
+        for (rest, d, r, m1s), bs in grp2.items():
+            if rest:
+                b(f"    pos {_cls(bs)} {_cls(m1s)} {' '.join(rest)} {r}' lookup {adj(*d)};")
         for s2, g2 in gshift.items():
             b(f"    pos @K_below {_cls(g2)} @K_belowR' lookup {adj(s2, 0)};")
-        for (rest, d, r, m1s), bs in sorted(grp2.items(), key=lambda kv: -len(kv[0][0])):
-            a_ = adj(*d)
-            mid = " ".join(rest)
-            b(f"    pos {_cls(bs)} {_cls(m1s)} {mid} {r}' lookup {a_};")
-            if not rest:
-                b(f"    pos {_cls(bs)} {r}' lookup {a_} {_cls(m1s)};")
+        for (rest, d, r, m1s), bs in grp2.items():
+            if not rest and d != (0, 0):
+                b(f"    pos {_cls(bs)} {_cls(m1s)} {r}' lookup {adj(*d)};")
+                b(f"    pos {_cls(bs)} {r}' lookup {adj(*d)} {_cls(m1s)};")
         b("  } belowfit;")
 
     # sin dot + holam
@@ -439,6 +494,14 @@ def make_fea(info, glyphs, kinds, style):
         b(f"    pos sindot {_cls(hol)}' lookup {adj(sh, 0)};")
         b(f"    pos {_cls(hol)}' lookup {adj(sh, 0)} sindot;")
         b("  } sin_holam;")
+
+    # holam followed by a shin with shin dot: pull the holam back over its own letter
+    if hol and "shindot" in glyphs and "shin" in glyphs:
+        w(f"@HSSET = [{' '.join(hol + ['shindot'] + list(M.above))}];")
+        notvav = [n for n in M.letters if n != "vav"]
+        b("  lookup holam_shin {\n    lookupflag UseMarkFilteringSet @HSSET;")
+        b(f"    pos {_cls(notvav)} {_cls(hol)}' lookup {adj(int(info.get('holam_shin_shift', 50)), 0)} shin shindot;")
+        b("  } holam_shin;")
 
     # TOPFIT
     if M.topadj or M.by_kind["rafe"]:
@@ -499,8 +562,24 @@ def make_fea(info, glyphs, kinds, style):
             w(f"markClass {m} <anchor {int(round(M.mgeo[m].b[2]))} 0> @MM_{k};")
         b(f"  lookup mkmk_{k} {{\n    lookupflag UseMarkFilteringSet {cls};")
         for m in ms:
-            b(f"    pos mark {m} <anchor {int(round(M.mgeo[m].b[0] - gap))} 0> mark @MM_{k};")
+            extra = 30 if m == "gereshmuqdam" else 0
+            b(f"    pos mark {m} <anchor {int(round(M.mgeo[m].b[0] - gap - extra))} 0> mark @MM_{k};")
         b(f"  }} mkmk_{k};")
+    if getattr(M, "dropadj", None):
+        dg = defaultdict(list)
+        b("  lookup drop_below {\n    lookupflag UseMarkFilteringSet @K_below;")
+        b("    ignore pos @NONMARK @K_below @K_below' @K_below;")
+        tg = defaultdict(list)
+        for key, d in M.dropadj.items():
+            if len(key) == 4:
+                tg[(key[0], key[2], d, key[1])].append(key[3])
+            else:
+                dg[(key[0], key[2], d)].append(key[1])
+        for (base, m2, d, m1), m3s in tg.items():
+            b(f"    pos {base} {m1} {m2}' lookup {adj(*d)} {_cls(m3s)};")
+        for (base, m2, d), m1s in dg.items():
+            b(f"    pos {base} {_cls(m1s)} {m2}' lookup {adj(*d)};")
+        b("  } drop_below;")
     b("} mkmk;")
 
     for dx, dy in sorted(used):

@@ -23,10 +23,10 @@ System
 import math
 from engine.draw import *
 
-INFO = dict(family="Ashrei", kav=570, ascender=1040, descender=-520, space=236,
-            below_y=-72, mark_gap=44)
-MARK_STYLE = dict(dot=50, dot_kind="diamond", dagesh=43, bar=56, bar_round=0.12, vowel_w=200,
-                  meteg_w=46, taam=56, taam_scale=1.15, taam_contrast=0.25, taam_dot=44, taam_dot_kind="diamond")
+INFO = dict(family="Ashrei", kav=570, ascender=1040, descender=-470, space=236,
+            below_y=-84, mark_gap=46)
+MARK_STYLE = dict(dot=50, dot_kind="diamond", dagesh=47, bar=56, stem_len=100, meteg_h=176, bar_round=0.12, vowel_w=200,
+                  meteg_w=50, taam=58, taam_scale=1.32, taam_contrast=0.12, taam_dot=44, taam_dot_kind="diamond")
 
 K = 570
 H = 112
@@ -207,10 +207,10 @@ def letters(g):
 
     # ---- narrow letters ------------------------------------------------------------
     s = rt(0, 180, 0, r=50, pen=PN)
-    g["vav"] = G(s, SO + 8, SF + 2, dagesh=(20, 285), below=(134, by), holam=(118, K + 60))
+    g["vav"] = G(s, SO + 8, SF + 2, dagesh=(20, 285), below=(134, by), belowR=(330, by), holam=(118, K + 60), holamhaser=(-10, K + 60))
 
     s = rt(0, 180, DESC, r=50, pen=PN, end="tail")
-    g["finalnun"] = G(s, SO + 8, SF + 2, dagesh=(20, 285))
+    g["finalnun"] = G(s, SO + 8, SF + 2, dagesh=(20, 285), below=(34, by))
 
     yod = F("M 30 %g L 0 %g L 9 %g Q 48 %g 112 %g C 160 %g 176 %g 176 %g C 176 %g 150 %g 96 %g "
             "L 84 %g C 112 %g 118 %g 112 %g Z",
@@ -308,7 +308,7 @@ def letters(g):
 def hebrew_punct(g):
     t = K - 10
     g["maqaf"] = G(fill([(10, t - 84), (0, t + 14), (8, t + 18), (60, t), (200, t), (190, t - 84)]), 34, 34)
-    g["paseq"] = G(F("M 0 %g L 56 %g Q 46 280 56 -20 L 0 -20 Q 10 280 0 %g Z", K + 10, K + 10, K + 10), 55, 55)
+    g["paseq"] = G(F("M 0 %g L 40 %g L 40 -110 L 0 -110 Z", K + 90, K + 90), 130, 130)
     d = 52
     g["sofpasuq"] = G(dot(0, 96, d, "diamond") | dot(0, K - 150, d, "diamond"), 62, 56)
     gr = F("M 30 %g L 112 %g Q 84 %g 30 %g L 0 %g Q 40 %g 30 %g Z", K + 30, K + 30, K - 80, K - 170, K - 170, K - 60, K + 30)

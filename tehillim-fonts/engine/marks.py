@@ -104,11 +104,11 @@ def resolve_style(style: dict | None, info: dict | None) -> dict:
     df("bar_round", 0.30)
     df("vowel_w", kav * 0.33)
     df("stem", st["bar"] * 0.92)
-    df("stem_len", st["bar"] * 1.45)
+    df("stem_len", st["bar"] * 1.75)
     df("qamats_kind", "T")
     df("qq_kind", "bulb")
     df("meteg_w", st["bar"] * 0.80)
-    df("meteg_h", kav * 0.23)
+    df("meteg_h", kav * 0.31)
     df("rafe_w", kav * 0.29)
     df("rafe_h", st["bar"] * 0.62)
     df("hataf_scale", 0.86)
@@ -122,7 +122,7 @@ def resolve_style(style: dict | None, info: dict | None) -> dict:
     df("taam_join", "round")
     df("taam_dot", st["dot"] * 0.92)
     df("taam_dot_kind", st["dot_kind"])
-    df("revia", st["dot"] * 1.30)
+    df("revia", st["dot"] * 1.75)
     df("revia_kind", "diamond")
     df("ring_w", st["taam"] * 0.80)
     df("ring", max(kav * 0.062, st["ring_w"] * 1.22))      # keeps the counter open in heavy styles
@@ -223,7 +223,7 @@ def make_marks(style, info):
     g["hatafqamats"] = _hang(hataf(qamats_s(st["hataf_w"], hk, form=st["qamats_kind"]), hk))
     # qubuts: three dots on a diagonal descending from upper-LEFT to lower-RIGHT
     # (slope 0.72: a little flatter than 45 degrees keeps the mark shallow under the letter)
-    step = (2 * d + 0.5 * min(gx, gy)) / 1.26
+    step = (2 * d + 0.5 * min(gx, gy)) / 1.26 * (1.2 if kind == "diamond" else 1.0)
     g["qubuts"] = _hang(union(*[dot(i * step, -i * step * 0.72, d, kind) for i in (-1, 0, 1)]))
     g["meteg"] = _hang(vbar(0, 0, -st["meteg_h"], st["meteg_w"]))
     g["holam"] = _stand(dot(0, d, d, kind))
@@ -351,7 +351,7 @@ def make_marks(style, info):
     g["gershayimaccent"] = _stand(geresh_s(0) | geresh_s(max(56, (t + 40) / S)))
     g["ole"] = _stand(angle_s())
     g["iluy"] = _stand(munah_s())
-    g["revia"] = _stand(dot(0, 0, st["revia"], st["revia_kind"]))
+    g["revia"] = _stand(dot(0, 0, st["revia"], st["revia_kind"])).move(0, st["dot"] * 0.9)  # sits clearly above holam height
     g["upperdot"] = _stand(tdot(0, 0, td * 0.95))
     # zaqef qatan: two dots, one above the other
     zq = td * 2 + gy
