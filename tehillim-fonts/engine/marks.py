@@ -43,7 +43,9 @@ Hataf vowels (sheva on the RIGHT, vowel on the LEFT as seen on the page - Unicod
   hataf_gap    clear space between the sheva and the vowel part                   dot*0.80
 Taamim
   taam         stroke weight of the cantillation strokes (thick direction)        kav*0.060  (~34)
-  taam_scale   overall size of all taamim (skeleton scale; weight unaffected)     1.0
+  taam_scale   overall size of all taamim (skeleton scale; weight unaffected).    1.0
+               The inked size is independent of `taam`: heavier strokes get a
+               slightly smaller skeleton, so depth/height stay ~170 at scale 1.0
   taam_contrast 0 = monoline (sans).  0.2-0.45 = modulated: strokes get thinner   0.0
                where the nib is edge-on: thin = taam*(1-contrast)
   taam_angle   nib rotation in degrees (counter-clockwise).  0 = vertical strokes 0
@@ -220,8 +222,9 @@ def make_marks(style, info):
     g["hatafpatah"] = _hang(hataf(patah_s(st["hataf_w"], hk), hk))
     g["hatafqamats"] = _hang(hataf(qamats_s(st["hataf_w"], hk, form=st["qamats_kind"]), hk))
     # qubuts: three dots on a diagonal descending from upper-LEFT to lower-RIGHT
-    step = (2 * d + 0.5 * min(gx, gy)) / 1.28
-    g["qubuts"] = _hang(union(*[dot(i * step, -i * step * 0.8, d, kind) for i in (-1, 0, 1)]))
+    # (slope 0.72: a little flatter than 45 degrees keeps the mark shallow under the letter)
+    step = (2 * d + 0.5 * min(gx, gy)) / 1.26
+    g["qubuts"] = _hang(union(*[dot(i * step, -i * step * 0.72, d, kind) for i in (-1, 0, 1)]))
     g["meteg"] = _hang(vbar(0, 0, -st["meteg_h"], st["meteg_w"]))
     g["holam"] = _stand(dot(0, d, d, kind))
     g["holamhaser"] = _stand(dot(0, d, d, kind))
@@ -231,8 +234,12 @@ def make_marks(style, info):
     g["rafe"] = _stand(hbar(-st["rafe_w"] / 2, st["rafe_w"] / 2, st["rafe_h"], st["rafe_h"]))
 
     # ================================================================ TAAMIM
-    S = st["taam_scale"] * 1.16       # skeletons below are drawn on a ~130-unit body
     t = st["taam"]
+    # skeletons below are drawn on a ~130-unit body.  A heavier stroke adds its own thickness to
+    # every extent, so the skeleton shrinks a little as `taam` grows: the inked size (and therefore
+    # the depth below / height above the letter) stays the same for light and heavy styles.
+    kav = float((info or {}).get("kav", 560))
+    S = st["taam_scale"] * max(0.9, 1.16 - (t - kav * 0.060) / 125.0)
     con = max(0.0, min(0.7, st["taam_contrast"]))
     ang = st["taam_angle"]
     cap, join = st["taam_cap"], st["taam_join"]
@@ -284,13 +291,17 @@ def make_marks(style, info):
         return st_([(-52, 0), (44, 0, 10), (44, 88)])
 
     # ---- etnahta family -------------------------------------------------------------------
+    # etnahta: legs SPLAY outwards (a pointed-ish wishbone); yerah ben yomo is a ROUND, wider and
+    # deeper bowl with only a stub of a stem - the two families must not be confused at 16 px
+    cx_ = 0 if cap == "round" else t / 2 / S      # butt caps: keep the stems as long as round ones
+    WISH = "M -54 0 C -44 30 -26 64 0 64 C 26 64 44 30 54 0"
+
     def etnahta_s():                              # wishbone: arch opening downward + stem on top
-        arch = "M -50 0 C -50 44 -30 66 0 66 C 30 66 50 44 50 0"
-        return st_(arch) | st_("M 0 66 L 0 104")
+        return st_(WISH) | st_(f"M 0 64 L 0 {104 + cx_}")
 
     def yerah_s():                                # crescent opening upward + short stem below
-        cup = "M -58 96 C -52 40 -26 26 0 26 C 26 26 52 40 58 96"
-        return st_(cup) | st_("M 0 26 L 0 0")
+        cup = "M -62 100 C -62 46 -36 16 0 16 C 36 16 62 46 62 100"
+        return st_(cup) | st_(f"M 0 16 L 0 {-cx_}")
 
     # ---- circles --------------------------------------------------------------------------
     rr, rw = st["ring"], st["ring_w"]
@@ -313,8 +324,8 @@ def make_marks(style, info):
 
     # ------------------------------------------------------------------ below
     g["etnahta"] = _hang(etnahta_s())
-    g["atnahhafukh"] = _hang(stroke(sk("M -50 104 C -50 60 -30 38 0 38 C 30 38 50 60 50 104"), pen(), cap=cap)
-                             | st_("M 0 38 L 0 0"))
+    g["atnahhafukh"] = _hang(st_("M -54 104 C -44 74 -26 40 0 40 C 26 40 44 74 54 104")
+                             | st_(f"M 0 40 L 0 {-cx_}"))
     g["yerahbenyomo"] = _hang(yerah_s())
     g["tipha"] = _hang(tipha_s())
     g["dehi"] = _hang(tipha_s())
@@ -355,7 +366,7 @@ def make_marks(style, info):
     g["segolta"] = _stand(dot(-so, td, td, tkind) | dot(so, td, td, tkind)
                           | dot(0, td + 2 * td + gy * 0.55, td, tkind))
     # shalshelet: upright zigzag (three teeth), slightly lighter stroke so it stays open
-    zz = [(26, 150), (-26, 120), (26, 90), (-26, 60), (26, 30), (-19, 0)]
+    zz = [(26, 130), (-26, 104), (26, 78), (-26, 52), (26, 26), (-19, 0)]
     g["shalshelet"] = _stand(st_(zz, k=0.84, join_="round" if join == "round" else "miter"))
     # zarqa / zinor: an S lying on its side - hump on the LEFT (end hooks down),
     # dip on the RIGHT (end hooks up); same shape, zinor is the postpositive one

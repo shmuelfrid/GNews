@@ -1,0 +1,140 @@
+{
+ "font": "shalva",
+ "sets": {
+  "clusters": {
+   "tested": 3074,
+   "failing": 1,
+   "touching": 0,
+   "by_category": {
+    "marks": 1
+   },
+   "top_pairs": [
+    [
+     "marks:revia/holam",
+     1
+    ]
+   ],
+   "y_extent": [
+    -332.0517272949219,
+    858.6080780029297
+   ],
+   "examples": [
+    "עֹ֝֗"
+   ]
+  },
+  "synthetic": {
+   "tested": 6890,
+   "failing": 28,
+   "touching": 28,
+   "by_category": {
+    "own": 28
+   },
+   "top_pairs": [
+    [
+     "own:merkha/finaltsadi",
+     9
+    ],
+    [
+     "own:merkha/qof",
+     9
+    ],
+    [
+     "own:hatafpatah/finalkaf",
+     1
+    ],
+    [
+     "own:hatafqamats/finalkaf",
+     1
+    ],
+    [
+     "own:tsere/finalkaf",
+     1
+    ],
+    [
+     "own:segol/finalkaf",
+     1
+    ],
+    [
+     "own:patah/finalkaf",
+     1
+    ],
+    [
+     "own:qamats/finalkaf",
+     1
+    ],
+    [
+     "own:qubuts/finalkaf",
+     1
+    ],
+    [
+     "own:qamatsqatan/finalkaf",
+     1
+    ],
+    [
+     "own:sheva/finalpe",
+     1
+    ],
+    [
+     "own:hiriq/finalpe",
+     1
+    ]
+   ],
+   "y_extent": [
+    -412.0517272949219,
+    922.3425140380859
+   ],
+   "examples": [
+    "ךֲֽ֥",
+    "ךֳֽ֥",
+    "ךֵֽ֥",
+    "ךֶֽ֥",
+    "ךַֽ֥",
+    "ךָֽ֥",
+    "ךֻֽ֥",
+    "ךׇֽ֥",
+    "ףְֽ֥",
+    "ףִֽ֥",
+    "ץְֽ֥",
+    "ץֲֽ֥",
+    "ץֳֽ֥",
+    "ץִֽ֥",
+    "ץֵֽ֥",
+    "ץֶֽ֥",
+    "ץַֽ֥",
+    "ץָֽ֥",
+    "ץׇֽ֥",
+    "קֱֽ֥",
+    "קֲֽ֥",
+    "קֳֽ֥",
+    "קֵֽ֥",
+    "קֶֽ֥",
+    "קַֽ֥",
+    "קָֽ֥",
+    "קֻֽ֥",
+    "קׇֽ֥"
+   ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 2,
+   "touching": 0,
+   "by_category": {
+    "marks": 2
+   },
+   "top_pairs": [
+    [
+     "marks:revia/holam",
+     2
+    ]
+   ],
+   "y_extent": [
+    -332.0517272949219,
+    858.6080780029297
+   ],
+   "examples": [
+    "מִגְדַּל־עֹ֝֗ז",
+    "עֹ֝֗ז"
+   ]
+  }
+ }
+}

@@ -130,7 +130,7 @@ def build():
                    SB_F - 8, SB_R, dagesh=(220, 300), above=(275, K + 70))
 
     # ---- mem / final mem / samekh / tet
-    lleg = clip(S([(92, 600), (58, -30)]))
+    lleg = clip(S([(88, 600), (62, -30)]))
     body = S([(80, 330), (262, T, 70), (470, T, 120), (470, B, 96), (226, B)])
     g["mem"] = G([lleg, body], SB_O + 8, SB_R + 6, bc=[226], dagesh=(300, 260))
     g["finalmem"] = G([S(rpoly([(52, B), (52, T), (452, T, 100), (452, B)], closed=True)),
