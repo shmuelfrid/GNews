@@ -3,15 +3,24 @@
  "sets": {
   "clusters": {
    "tested": 3074,
-   "failing": 0,
+   "failing": 1,
    "touching": 0,
-   "by_category": {},
-   "top_pairs": [],
-   "y_extent": [
-    -295.8399963378906,
-    924.1806793212891
+   "by_category": {
+    "marks": 1
+   },
+   "top_pairs": [
+    [
+     "marks:dehi/hatafpatah",
+     1
+    ]
    ],
-   "examples": []
+   "y_extent": [
+    -300.8000030517578,
+    934.2129211425781
+   ],
+   "examples": [
+    "עֲֽ֭"
+   ]
   },
   "synthetic": {
    "tested": 6890,
@@ -20,22 +29,31 @@
    "by_category": {},
    "top_pairs": [],
    "y_extent": [
-    -434.7823944091797,
-    971.8000030517578
+    -411.2068176269531,
+    975.5032958984375
    ],
    "examples": []
   },
   "words": {
    "tested": 12360,
-   "failing": 0,
+   "failing": 1,
    "touching": 0,
-   "by_category": {},
-   "top_pairs": [],
-   "y_extent": [
-    -295.8399963378906,
-    924.1806793212891
+   "by_category": {
+    "marks": 1
+   },
+   "top_pairs": [
+    [
+     "marks:dehi/hatafpatah",
+     1
+    ]
    ],
-   "examples": []
+   "y_extent": [
+    -300.8000030517578,
+    934.2129211425781
+   ],
+   "examples": [
+    "עֲֽ֭צַבֵּיהֶם"
+   ]
   }
  }
 }
