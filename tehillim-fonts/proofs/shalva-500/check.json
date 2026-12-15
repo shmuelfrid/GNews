@@ -24,6 +24,18 @@
     994.4614715576172
    ],
    "examples": []
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -325.4452209472656,
+    993.5688781738281
+   ],
+   "examples": []
   }
  }
 }

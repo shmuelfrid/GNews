@@ -72,6 +72,33 @@
     "ץֻ֚",
     "ץֻ֭"
    ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 2,
+   "touching": 1,
+   "by_category": {
+    "own": 1,
+    "neigh": 1
+   },
+   "top_pairs": [
+    [
+     "own:upperdot/lamed",
+     1
+    ],
+    [
+     "neigh:ole/lamed",
+     1
+    ]
+   ],
+   "y_extent": [
+    -363.8152160644531,
+    1018.9388732910156
+   ],
+   "examples": [
+    "לׅׄוּׅׄלֵׅ֗ׄאׅׄ",
+    "לְֽיֹ֫דְעָ֥י"
+   ]
   }
  }
 }

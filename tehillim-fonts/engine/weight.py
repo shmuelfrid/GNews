@@ -63,9 +63,11 @@ def deltas(info, style, w):
     return dx, dy, md, dy0
 
 
-def _fit_dot(g, dg, k, want, reach, step):
-    """nearest spot for dot `dg` inside letter g with the most clearance; returns (pos, margin)"""
+def _fit_dot(g, dg, k, want, reach, step, inner=None):
+    """nearest spot for dot `dg` inside letter g with the most clearance; returns (pos, margin).
+    `inner`: a vowel that sits inside this letter (final kaf), to keep clear of as well"""
     db = dg.bounds
+    body = g.shape | inner if inner is not None else g.shape
     ax, ay = g.anchors["dagesh"]
     x0, _, x1, _ = g.shape.bounds
     x0, x1 = min(x0, 6), max(x1, g.adv - 6)         # anywhere within the letter's own advance
@@ -76,7 +78,7 @@ def _fit_dot(g, dg, k, want, reach, step):
                    key=lambda t: (t[0] - ax) ** 2 + (t[1] - ay) ** 2)
     cands = [c for c in cands if ok(*c)] or [(ax, ay)]
     for margin in (want, want * 0.7, want * 0.45, want * 0.35, want * 0.25, 4, 0):
-        grown = offset(g.shape, margin, margin) if margin else g.shape
+        grown = offset(body, margin, margin) if margin else body
         for px, py in cands:
             if (dg.move(px, py) & grown).empty():
                 return (px, py), margin
@@ -91,10 +93,14 @@ def refit_dagesh(glyphs, kinds, info, want=34, reach=168, step=8, need=12):
     dg = glyphs["dagesh"].shape
     k = info["kav"]
     tight = []
+    inner = {}
     for n, g in glyphs.items():
         if kinds.get(n) != "base" or "dagesh" not in g.anchors or g.shape.empty():
             continue
-        pos, m = _fit_dot(g, dg, k, want, reach, step)
+        bx, by = g.anchors.get("below", (0, info["below_y"]))
+        if by > info["below_y"] + 60 and "qamats" in glyphs:     # vowels sit inside this letter
+            inner[n] = offset(glyphs["qamats"].shape.move(bx, by), 12, 12)
+        pos, m = _fit_dot(g, dg, k, want, reach, step, inner.get(n))
         g.anchors["dagesh"] = (int(pos[0]), int(pos[1]))
         if m < need and n in _letters():
             tight.append(n)
@@ -104,7 +110,7 @@ def refit_dagesh(glyphs, kinds, info, want=34, reach=168, step=8, need=12):
         glyphs["dagesh.sm"] = Glyph(small, 0, {})
         kinds["dagesh.sm"] = "mark"
         for n in tight:
-            pos, _ = _fit_dot(glyphs[n], small, k, want, reach, step)
+            pos, _ = _fit_dot(glyphs[n], small, k, want, reach, step, inner.get(n))
             glyphs[n].anchors["dagesh"] = (int(pos[0]), int(pos[1]))
         info["small_dagesh"] = tight
 

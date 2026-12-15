@@ -203,7 +203,7 @@ function renderPhone(){
   }
 }
 function renderWeights(){
-  const t=$('wf'); t.textContent=''; const line=T(D.pereks['121'][0]);
+  const t=$('wf'); t.textContent=''; const line=T(D.pereks['121'][0]).split(' ').slice(0,3).join(' ');
   D.weights.forEach(w=>{ const r=el('div','row'); r.appendChild(el('small',null,w[0]+' '+w[1])); const d=el('div',null,line); d.style.fontWeight=w[0]; r.appendChild(d); t.appendChild(r); });
 }
 function renderTrio(){

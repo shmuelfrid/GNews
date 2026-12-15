@@ -43,6 +43,18 @@
     "ץֱ֭",
     "ץֻ֭"
    ]
+  },
+  "words": {
+   "tested": 12360,
+   "failing": 0,
+   "touching": 0,
+   "by_category": {},
+   "top_pairs": [],
+   "y_extent": [
+    -398.8044128417969,
+    1029.1562042236328
+   ],
+   "examples": []
   }
  }
 }
