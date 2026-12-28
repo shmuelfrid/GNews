@@ -102,7 +102,7 @@ export function renderQuiz(root, { profile, onDone }) {
         head('h1', 'Kalos'),
         h('p', { class: 'w-promise' }, 'Get strong with your own bodyweight, on a plan built around you.'),
         h('button', { class: 'btn w-go', onClick: begin }, retake ? 'Rebuild my plan' : started ? 'Pick up where I left off' : 'Build my plan', icon('next')),
-        h('p', { class: 'w-note' }, 'Free, with everything included. Takes about 4 minutes.'),
+        h('p', { class: 'w-note' }, 'Free, with everything included. Takes about 5 minutes.'),
         retake && store.get().plan ? h('button', { class: 'q-link', onClick: () => { try { localStorage.removeItem(KEY); } catch {} location.reload(); } }, 'Keep my current plan') : null)));
   }
 
@@ -493,6 +493,7 @@ export function renderQuiz(root, { profile, onDone }) {
         }))) : null,
       pr?.points?.length > 1 ? sec('s-wide s-curve', `${wt(pr.points.at(-1).kg)} in about ${pr.weeks} weeks`, `A steady pace of up to ${p.units === 'imperial' ? `${num(pr.ratePerWeek / KG)} lb` : `${Math.round(pr.ratePerWeek * 100) / 100} kg`} a week, slowing as you get closer. This is an estimate: food, sleep and your cycle all move the scale.`, weightCurve(pr)) : null,
       sec('s-wide s-ad', 'What we shaped around you', null, h('ul', { class: 'ad' }, adapted(a, plan).map(([i, t, d]) => h('li', {}, h('span', { class: 'ad-i' }, icon(i)), h('div', {}, h('h3', {}, t), h('p', {}, d)))))),
+      a?.tips?.length ? sec('s-wide s-ad', 'Food and daily rhythm', null, h('ul', { class: 'ad' }, a.tips.map(([i, t, d]) => h('li', {}, h('span', { class: 'ad-i' }, icon(i)), h('div', {}, h('h3', {}, t), h('p', {}, d)))))) : null,
       sk?.stages?.length ? sec('s-wide s-apricot', `Your path: ${lower(sk.name)}`, 'You move to the next stage when you reach the target with good form.', h('ol', { class: 'q-path' }, sk.stages.map((x, i) => {
         const now = typeof sk.current === 'number' ? i === sk.current : sk.current === x.name || sk.current?.name === x.name;
         return h('li', { class: x.done ? 'done' : now ? 'now' : '' }, h('span', { class: 'path-d' }, x.done ? icon('check') : String(i + 1)), h('div', {}, h('b', {}, x.name), h('span', {}, x.done ? 'You can do this already' : x.target ? `${now ? 'You are here. ' : ''}Target: ${lower(x.target)}` : '')));

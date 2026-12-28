@@ -178,3 +178,6 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:p
 .cal-grid .on,.tick,.dot.done i{background:light-dark(#3a1238,#d9bfdc);color:light-dark(#fff4f8,#32133a)}
 
 @media(min-width:1100px){.inside>ul:not(.tips){grid-template-columns:repeat(8,1fr);gap:14px}}
+
+/* You: tips from the lifestyle answers */
+.metips{grid-column:1/-1}.metips ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 28px;margin-top:18px}.metips li{display:flex;gap:14px}.metips li>span{width:44px;height:44px;flex:none;border-radius:14px;background:var(--lilac);display:grid;place-items:center}.metips li:nth-child(even)>span{background:var(--apricot)}.metips p{color:var(--ink2);font-size:15px;margin-top:3px}

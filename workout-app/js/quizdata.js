@@ -2,7 +2,7 @@
 // is never offered to under-18s or during pregnancy.
 export const SECTIONS = [
   { id: 'you', title: 'About you' }, { id: 'goals', title: 'Your goals' }, { id: 'strength', title: 'Your strength' },
-  { id: 'life', title: 'Your days' }, { id: 'care', title: 'Your body' }, { id: 'plan', title: 'Your plan' },
+  { id: 'life', title: 'Your days' }, { id: 'fuel', title: 'Your food' }, { id: 'care', title: 'Your body' }, { id: 'plan', title: 'Your plan' },
 ];
 const o = (value, label, icon, hint, img) => ({ value, label, ...(hint && { hint }), ...(icon && { icon }), ...(img && { img }) });
 const has = (p, k, v) => (p[k] || []).includes(v);
@@ -56,11 +56,17 @@ export const STEPS = [
   { id: 'lastBest', section: 'goals', kind: 'single', title: 'When did you last feel at your best?', sub: 'In your body, on your own terms.',
     options: [o('now', 'I feel good now', 'sun'), o('year', 'Within the past year', 'calendar'), o('years', 'One to three years ago', 'clock'), o('long', 'More than three years ago', 'leaf'), o('notyet', 'I think it is still ahead of me', 'star')] },
 
+  { id: 'weightTrend', section: 'goals', kind: 'single', title: 'How does your weight usually behave?', sub: 'It helps us suggest what to track.', showIf: p => !noLoss(p),
+    options: [o('gains', 'Goes up easily, slow to come down', 'chart'), o('swings', 'Moves up and down easily', 'wave'), o('hardgain', 'Hard for me to gain', 'leaf'), o('stable', 'Stays about the same', 'scale')] },
+
+  { id: 'frequency', section: 'strength', kind: 'single', title: 'How often do you work out at the moment?', options: [o('most', 'Almost every day', 'flame'), o('weekly', 'Once or twice a week', 'calendar'), o('monthly', 'Once or twice a month', 'clock'), o('rarely', 'Hardly ever right now', 'leaf')] },
   { id: 'pushups', section: 'strength', kind: 'single', title: 'How many full push-ups can you do in a row?', sub: 'From your toes, with good form. Zero is a very common place to start.', img: 'ex/push-up-still.webp',
     options: [o('0', 'None yet'), o('1-5', '1 to 5'), o('6-15', '6 to 15'), o('16+', '16 or more')] },
   { id: 'squats', section: 'strength', kind: 'single', title: 'How many squats before you need a break?', img: 'ex/squat-still.webp', options: [o('<10', 'Fewer than 10'), o('10-25', '10 to 25'), o('25+', 'More than 25')] },
   { id: 'plank', section: 'strength', kind: 'single', title: 'How long can you hold a plank?', sub: 'A rough guess is fine.', img: 'ex/plank-still.webp', options: [o('<20', 'Under 20 seconds'), o('20-60', '20 to 60 seconds'), o('60+', 'Over a minute')] },
   { id: 'pullups', section: 'strength', kind: 'single', title: 'And pull-ups?', sub: 'One of the hardest bodyweight moves there is.', img: 'ex/pull-up-still.webp', options: [o('0', 'None yet'), o('1-3', '1 to 3'), o('4+', '4 or more')] },
+  { id: 'flexibility', section: 'strength', kind: 'single', title: 'How flexible do you feel?', sub: 'Think of reaching for your toes with soft knees.', img: 'ex/hamstring-fold-still.webp', options: [o('good', 'Quite flexible', 'stretch'), o('learning', 'Getting there', 'wave'), o('stiff', 'Pretty stiff', 'desk'), o('unsure', 'I am not sure', 'info')] },
+  { id: 'stairs', section: 'strength', kind: 'single', title: 'How do a few flights of stairs feel?', options: [o('easy', 'Fine, I could keep going', 'bolt'), o('one', 'One flight is fine, then I notice it', 'smile'), o('puffed', 'I get a little out of breath', 'wave'), o('hard', 'I get very out of breath', 'heart')] },
   { id: 'info-level', section: 'strength', kind: 'info', title: 'Your starting point', img: 'ex/incline-push-up-still.webp', body: p => ({
     title: { '0': 'Zero push-ups is a starting line', '1-5': 'You already have real push-ups', '6-15': 'That is solid pushing strength', '16+': 'Your pushing strength is excellent' }[p.pushups] || 'We have found your starting point',
     text: { '0': 'You will begin with your hands raised, where your body is lighter to push, and move lower as you get stronger.', '1-5': 'We will mix a few full reps with easier versions, so you can collect more good practice without grinding.', '6-15': 'You are ready for full push-ups in your sets, with extra control and reps week by week.', '16+': 'More of the same will not challenge you for long, so we move towards harder angles.' }[p.pushups] || 'We match each move to your strength.',
@@ -69,20 +75,29 @@ export const STEPS = [
       p.pullups === '0' || !p.pullups ? 'Back: pulling basics first' : 'Back: pull-ups when you have a bar'] }) },
 
   { id: 'activity', section: 'life', kind: 'single', title: 'What does a typical day look like?', options: [o('sitting', 'Mostly sitting', 'desk'), o('mixed', 'A mix of sitting and moving', 'walk'), o('feet', 'On my feet most of the day', 'bolt')] },
+  { id: 'workday', section: 'life', kind: 'single', title: 'What are your working hours like?', options: [o('office', 'Regular daytime hours', 'desk'), o('flexible', 'Flexible', 'swap'), o('nights', 'Nights or changing shifts', 'moon'), o('notworking', 'Not working at the moment', 'house')] },
+  { id: 'walks', section: 'life', kind: 'single', title: 'How often do you go for a walk?', options: [o('daily', 'Almost every day', 'walk'), o('some', 'A few times a week', 'walk'), o('weekly', 'Once or twice a week', 'walk'), o('rarely', 'Rarely', 'leaf')] },
   { id: 'energy', section: 'life', kind: 'single', title: 'How is your energy through the day?', options: [o('steady', 'Fairly steady', 'sun'), o('dip', 'I dip in the afternoon', 'wave'), o('lowmorning', 'Mornings are hard', 'moon'), o('low', 'Low most of the time', 'leaf')] },
   { id: 'sleep', section: 'life', kind: 'single', title: 'How much do you usually sleep?', options: [o('<6', 'Less than 6 hours', 'moon'), o('6-7', '6 to 7 hours', 'moon'), o('7-8', '7 to 8 hours', 'moon'), o('8+', 'More than 8 hours', 'moon')] },
   { id: 'stress', section: 'life', kind: 'single', title: 'How stressed have you felt lately?', options: [o('low', 'Calm, mostly', 'leaf'), o('medium', 'Up and down', 'wave'), o('high', 'A lot, most days', 'bolt')] },
   { id: 'water', section: 'life', kind: 'single', title: 'How much water do you drink a day?', options: [o('<3', 'Fewer than 3 glasses', 'drop'), o('3-6', '3 to 6 glasses', 'drop'), o('7+', '7 glasses or more', 'drop'), o('other', 'Mostly tea, coffee or other drinks', 'drop')] },
-  { id: 'food', section: 'life', kind: 'multi', exclusive: 'none', title: 'Which of these sound like you?', sub: 'No judgement. It helps us choose useful tips.',
-    options: [o('skip', 'I often skip meals', 'clock'), o('late', 'I snack late in the evening', 'moon'), o('sweet', 'I crave something sweet', 'heart'), o('rushed', 'I eat on the go', 'walk'), o('lowprotein', 'I do not eat much protein', 'food'), o('none', 'None of these', 'check')] },
-  { id: 'info-habits', section: 'life', kind: 'info', title: 'Recovery is part of training', img: 'ex/childs-pose-still.webp', body: p => {
+  { id: 'barriers', section: 'life', kind: 'multi', exclusive: 'none', title: 'What has got in the way before?', sub: 'Most plans fail people, not the other way round.',
+    options: [o('time', 'Not enough time', 'clock'), o('motivation', 'Motivation faded', 'flame'), o('boring', 'It got boring', 'swap'), o('hard', 'It was too hard', 'strength'), o('results', 'I did not see results', 'chart'), o('unsure', 'I was not sure what to do', 'info'), o('none', 'Nothing in particular', 'check')] },
+  { id: 'lifeEvents', section: 'life', kind: 'multi', exclusive: 'none', title: 'Has life made it harder to look after yourself lately?', sub: 'Share only what you want to.', options: [o('work', 'Work pressure', 'desk'), o('family', 'A busy family life', 'house'), o('relationship', 'A breakup or big change', 'heart'), o('body', 'Changes in my body', 'user'), o('money', 'Money worries', 'scale'), o('other', 'Something else', 'wave'), o('none', 'Not really', 'check')] },
+
+  { id: 'breakfast', section: 'fuel', kind: 'single', title: 'When do you usually eat breakfast?', options: [o('early', 'Before 8', 'sun'), o('mid', 'Between 8 and 10', 'clock'), o('late', 'After 10', 'food'), o('skip', 'I skip it', 'none')] },
+  { id: 'lunch', section: 'fuel', kind: 'single', title: 'And lunch?', options: [o('early', 'Before 12', 'sun'), o('mid', 'Between 12 and 2', 'clock'), o('late', 'After 2', 'food'), o('skip', 'I skip it', 'none')] },
+  { id: 'dinner', section: 'fuel', kind: 'single', title: 'When is dinner?', options: [o('early', 'Before 6', 'sun'), o('mid', 'Between 6 and 8', 'clock'), o('late', 'After 8', 'moon'), o('skip', 'I skip it', 'none')] },
+  { id: 'diet', section: 'fuel', kind: 'single', title: 'How do you like to eat?', sub: 'We use this for protein ideas that suit you.', options: [o('all', 'A bit of everything', 'food'), o('vegetarian', 'Vegetarian', 'leaf'), o('vegan', 'Vegan', 'leaf'), o('pescatarian', 'Pescatarian', 'wave'), o('mediterranean', 'Mediterranean', 'sun'), o('lowcarb', 'Low carb or keto', 'bolt'), o('dairyfree', 'Dairy free', 'drop'), o('glutenfree', 'Gluten free', 'shield')] },
+  { id: 'food', section: 'fuel', kind: 'multi', exclusive: 'none', title: 'Which of these sound like you?', sub: 'No judgement. It helps us choose useful tips.',
+    options: [o('skip', 'I often skip meals', 'clock'), o('late', 'I snack late in the evening', 'moon'), o('stress', 'I eat when I am stressed or bored', 'wave'), o('rushed', 'I eat on the go', 'walk'), o('lowprotein', 'I do not eat much protein', 'food'), o('none', 'None of these', 'check')] },
+  { id: 'cravings', section: 'fuel', kind: 'multi', exclusive: 'none', title: 'What do you crave most?', sub: 'Everyone has something.', options: [o('sweet', 'Something sweet', 'heart'), o('salty', 'Something salty', 'star'), o('fast', 'Fast food', 'bolt'), o('soda', 'Fizzy drinks', 'drop'), o('none', 'Nothing in particular', 'check')] },
+  { id: 'info-habits', section: 'fuel', kind: 'info', title: 'Recovery is part of training', img: 'ex/childs-pose-still.webp', body: p => {
     const tired = ['<6', '6-7'].includes(p.sleep), tense = p.stress === 'high';
     return { title: tired && tense ? 'You are carrying a lot. We planned for that.' : tired ? 'Your plan respects tired days' : tense ? 'Training can be your reset' : 'You have a good base to recover from',
       text: tired ? 'Sleep is when much of your recovery happens, so short nights can make training feel harder. On those days, a shorter or easier session still counts.' : tense ? 'Regular movement helps many people manage stress. If a day has already taken everything, an easy session is a good choice.' : 'Muscles adapt between sessions, not only during them. Your habits give your training a chance to work.',
       points: [p.activity === 'sitting' ? 'Extra hip and back mobility to balance sitting' : 'Mobility to look after busy legs', ['<3', 'other'].includes(p.water) ? 'A simple drinking target to work towards' : 'A drinking target for training days', has(p, 'food', 'lowprotein') || has(p, 'food', 'skip') ? 'Regular meals with protein to support your muscles' : 'A protein guide to support your muscles'] };
   } },
-  { id: 'barriers', section: 'life', kind: 'multi', exclusive: 'none', title: 'What has got in the way before?', sub: 'Most plans fail people, not the other way round.',
-    options: [o('time', 'Not enough time', 'clock'), o('motivation', 'Motivation faded', 'flame'), o('boring', 'It got boring', 'swap'), o('hard', 'It was too hard', 'strength'), o('results', 'I did not see results', 'chart'), o('unsure', 'I was not sure what to do', 'info'), o('none', 'Nothing in particular', 'check')] },
 
   { id: 'injuries', section: 'care', kind: 'multi', exclusive: 'none', title: 'Do any areas feel sensitive?', sub: 'We will leave out moves that load them heavily.', why: 'This is not a diagnosis. If something is painful, swollen or recently injured, see a health professional before you train it.',
     options: [o('knees', 'Knees', 'walk'), o('back', 'Lower back', 'user'), o('wrists', 'Wrists', 'edit'), o('shoulders', 'Shoulders', 'strength'), o('none', 'No, all good', 'check')] },
@@ -129,6 +144,7 @@ export const STEPS = [
   { id: 'event', section: 'plan', kind: 'single', title: 'Is there something you are getting ready for?', options: [o('none', 'No, this is just for me', 'heart'), o('holiday', 'A holiday', 'sun'), o('wedding', 'A wedding', 'star'), o('birthday', 'A birthday', 'calendar'), o('sport', 'A sport or challenge', 'bolt'), o('other', 'Something else', 'plus')] },
   { id: 'eventDate', section: 'plan', kind: 'date', optional: true, title: 'When is it?', sub: 'We will count the days with you.', showIf: p => !!p.event && p.event !== 'none', validate: v => v && daysUntil(v) < 0 ? 'Please choose today or a later date.' : null },
   { id: 'motivation', section: 'plan', kind: 'single', title: 'What will keep you coming back?', options: [o('progress', 'Seeing my progress', 'chart'), o('strong', 'Feeling strong', 'strength'), o('calm', 'Time for myself', 'leaf'), o('health', 'My long-term health', 'heart'), o('skill', 'Learning new things', 'skill')] },
+  { id: 'confidence', section: 'plan', kind: 'single', title: 'How sure are you that you can stick with this for 28 days?', sub: 'Honest beats optimistic.', options: [o('sure', 'I can do this', 'flame'), o('willing', 'Not certain, but ready to try', 'smile'), o('unsure', 'Really not sure yet', 'leaf')] },
   { id: 'name', section: 'plan', kind: 'text', optional: true, title: 'What should we call you?', sub: 'Your first name is plenty.', max: 40 },
   { id: 'summary', section: 'plan', kind: 'summary', title: 'Here is what we heard', sub: 'Check your answers, then we will build your 28 days.' },
 ];

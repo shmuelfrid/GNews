@@ -35,8 +35,8 @@ export function allowed(id, profile) {
 
 // ---------- Assessment ----------
 function scores(p) {
-  const b = { never: 0, some: 3, regular: 8 }[p.experience] ?? 0;
-  const mob = 42 + b * 2 + { sitting: -6, mixed: 4, feet: 6 }[p.activity] - (p.injuries.length ? 6 : 0) - (p.age >= 50 ? 6 : 0) + (p.goal === 'mobility' ? -2 : 0);
+  const b = ({ never: 0, some: 3, regular: 8 }[p.experience] ?? 0) + ({ most: 3, weekly: 1 }[p.frequency] ?? 0);
+  const mob = 42 + ({ good: 20, learning: 6, stiff: -14 }[p.flexibility] ?? 0) + b * 2 + { sitting: -6, mixed: 4, feet: 6 }[p.activity] - (p.injuries.length ? 6 : 0) - (p.age >= 50 ? 6 : 0) + (p.goal === 'mobility' ? -2 : 0);
   return {
     push: clamp(({ '0': 14, '1-5': 38, '6-15': 62, '16+': 86 }[p.pushups] ?? 14) + b, 5, 100),
     pull: clamp(({ '0': 16, '1-3': 60, '4+': 86 }[p.pullups] ?? 16) + b, 5, 100),
@@ -47,7 +47,26 @@ function scores(p) {
 }
 function levels(p) {
   const s = scores(p), cap = p.care ? 2 : p.age >= 65 ? 3 : 5, l = n => Math.min(cap, clamp(Math.ceil(n / 20), 1, 5));
-  return { push: l(s.push), pull: l(s.pull), legs: l(s.legs), glutes: l(s.legs), core: l(s.core), cardio: Math.min(l((s.legs + s.core) / 2), 3), mobility: 2, cap };
+  return { push: l(s.push), pull: l(s.pull), legs: l(s.legs), glutes: l(s.legs), core: l(s.core), cardio: Math.min(l((s.legs + s.core) / 2), { hard: 1, puffed: 2 }[p.stairs] ?? 3), mobility: 2, cap };
+}
+
+// Short, practical tips from the lifestyle answers: [icon, title, text].
+function lifestyleTips(p, proteinG) {
+  const t = [], has = (k, v) => arr(p[k]).includes(v);
+  const src = { vegetarian: 'eggs, Greek yoghurt, lentils, tofu or cottage cheese', vegan: 'tofu, tempeh, lentils, beans or soya yoghurt', pescatarian: 'fish, prawns, eggs, yoghurt or lentils', mediterranean: 'fish, chickpeas, yoghurt, eggs or chicken', lowcarb: 'eggs, fish, chicken, tofu or full-fat yoghurt', dairyfree: 'eggs, chicken, fish, tofu or lentils', glutenfree: 'eggs, fish, chicken, lentils or rice and beans' }[p.diet] || 'eggs, yoghurt, fish, chicken, beans or tofu';
+  t.push(['food', 'Protein that suits you', `Spread about ${proteinG} g across the day. Good options for you: ${src}.`]);
+  if (p.breakfast === 'skip' && p.time === 'morning') t.push(['sun', 'Before a morning session', 'You usually skip breakfast. If you feel shaky or flat, try a banana or toast first, then a proper meal after.']);
+  else if (p.dinner === 'late' && p.time === 'evening') t.push(['moon', 'Train before dinner', 'You eat late, so an evening session fits best before your meal, with a small snack beforehand if you need it.']);
+  else if (p.lunch === 'skip' || has('food', 'skip')) t.push(['clock', 'Keep one easy meal ready', 'Regular meals make sessions feel better. A simple fallback helps on days when you would otherwise skip one.']);
+  if (has('cravings', 'sweet') || has('cravings', 'fast') || has('cravings', 'salty')) t.push(['heart', 'Cravings are normal', 'Regular meals with protein and fibre can help you stay full. Nothing has to be off limits.']);
+  else if (has('cravings', 'soda')) t.push(['drop', 'An easy swap', 'Try sparkling water with fruit for some of your fizzy drinks.']);
+  if (has('food', 'stress')) t.push(['wave', 'A pause before snacking', 'When stress sends you to the kitchen, try two minutes of slow breathing or a stretch first. If you are hungry, eat.']);
+  if (!p.preg && ['rarely', 'weekly'].includes(p.walks)) t.push(['walk', 'Add one short walk', 'Ten relaxed minutes on a rest day helps your stamina without tiring you out.']);
+  if (p.workday === 'nights') t.push(['moon', 'Plan around your shifts', 'Train after you have slept, not straight after a night shift. Move a session whenever you need to.']);
+  if (!p.minor && !p.preg && p.goal === 'lose' && ['swings', 'gains'].includes(p.weightTrend)) t.push(['scale', 'Watch the trend', 'Daily weight jumps around. Compare week to week, and count the reps you gain as progress too.']);
+  if (!p.preg && p.weightTrend === 'hardgain') t.push(['strength', 'Eat to build', 'Muscle needs fuel. An extra snack on training days can help.']);
+  if (p.confidence === 'unsure' || arr(p.lifeEvents).some(x => x !== 'none')) t.push(['leaf', 'Have a small version', 'On a hard day, do the warm-up and one round. Showing up briefly keeps the habit going.']);
+  return t.slice(0, 6);
 }
 
 export function assess(profile) {
@@ -75,7 +94,7 @@ export function assess(profile) {
   if (p.sleep === '<6') notes.push('On short-sleep days, use easier swaps or fewer rounds. It still counts.');
   if (!p.equipment.includes('bar') && p.skill === 'pullup') notes.push('You can build your back now. To train the pull-up itself, you will need a secure bar.');
   notes.push('Stop straight away if you feel chest pain, faint, dizzy or unusually breathless. If it does not settle quickly, call your local emergency number.');
-  return { level, levelName: ['Foundation', 'Builder', 'Steady', 'Strong', 'Advanced'][level - 1], scores: s, bmi, bmiNote, bmr, tdee, waterMl, proteinG, notes, needsClearance: p.care && p.pelvic !== 'pelvicfloor' || p.age >= 65, showBmi: useBmi, showEnergy: useBmi };
+  return { level, levelName: ['Foundation', 'Builder', 'Steady', 'Strong', 'Advanced'][level - 1], scores: s, bmi, bmiNote, bmr, tdee, waterMl, proteinG, notes, tips: lifestyleTips(p, proteinG), needsClearance: p.care && p.pelvic !== 'pelvicfloor' || p.age >= 65, showBmi: useBmi, showEnergy: useBmi };
 }
 
 // ratePerWeek is the fastest week (the first). The curve tapers from there.
